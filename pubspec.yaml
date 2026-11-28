@@ -3,7 +3,7 @@ description: ChronoQuest - Philippine History Auto-Runner Platformer Game
 publish_to: 'none'
 # Build number (+N) is ignored for Android — android/app/build.gradle.kts
 # overrides versionCode with the git commit count at build time.
-version: 1.19.0+43
+version: 1.19.1+44
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -30,6 +30,12 @@ dependencies:
   mobile_scanner: ^7.4.2
   # Opens the download page when the student taps "Download" on the new-version card.
   url_launcher: ^6.3.0
+
+# A copy of audioplayers_android 5.3.0 with one change (see third_party/audioplayers_android/PATCH.md):
+# its sound-finished handler could crash the whole game.
+dependency_overrides:
+  audioplayers_android:
+    path: third_party/audioplayers_android
 
 dev_dependencies:
   flutter_test:

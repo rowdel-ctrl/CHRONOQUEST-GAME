@@ -79,42 +79,58 @@ class ProgressNotifier extends StateNotifier<ProgressState> {
   /// The stars for a score, as the game screen gives them when a level ends.
   static int starsFor(int percentage) => percentage >= 90 ? 3 : (percentage >= 70 ? 2 : 1);
 
-  /// Fills in the levels this phone has forgotten from the results the server kept. Never
-  /// removes a level or lowers its stars. The server scores every attempt, so a restored star
-  /// count can be lower than the one the student first earned. True when it changed something.
+  /// Fills in the levels this phone has forgotten. Never removes a level or lowers its stars. True
+  /// when it changed something.
+  ///
+  /// Two steps. First the light one: the era list the server just sent already says which levels
+  /// are done, so those come back at once with one star each, and a slow or failed second download
+  /// cannot leave the map empty (it did: the results are every answer ever given and are heavy,
+  /// the download timed out and the levels stayed gone). Then the heavy one, to give the stars
+  /// the student really earned: the server scores every attempt, so a restored star count can be
+  /// lower than the one first earned.
   Future<bool> _restoreLevelsIfBehind(Map<String, EraProgress> server) async {
     try {
+      var changed = false;
       var behind = false;
       for (final era in allEras) {
-        final onServer = server[era.id]?.levelsCompleted ?? 0;
-        if (onServer > StorageService.getCompletedLevels(era.id).length) {
-          behind = true;
-          break;
-        }
-      }
-      if (!behind) return false;
-      final results = await _fetchResults();
-      final best = <String, Map<int, int>>{};
-      for (final r in results) {
-        if (r.level < 1 || (r.type != 'pre_test' && r.type != 'post_test')) continue;
-        final stars = starsFor(r.percentage);
-        final forEra = best.putIfAbsent(r.era, () => <int, int>{});
-        if (stars > (forEra[r.level] ?? 0)) forEra[r.level] = stars;
-      }
-      var changed = false;
-      for (final era in allEras) {
+        final onServer = server[era.id];
+        if (onServer == null) continue;
         final have = StorageService.getCompletedLevels(era.id);
-        for (final entry in (best[era.id] ?? const <int, int>{}).entries) {
-          if (entry.key > era.levels.length) continue;
-          if (entry.value > (have[entry.key] ?? 0)) {
-            await StorageService.saveLevelCompleted(era.id, entry.key, entry.value);
-            changed = true;
+        for (final level in onServer.completedLevels) {
+          if (level < 1 || level > era.levels.length || have.containsKey(level)) continue;
+          await StorageService.saveLevelCompleted(era.id, level, 1);
+          changed = true;
+        }
+        if (onServer.levelsCompleted > StorageService.getCompletedLevels(era.id).length) behind = true;
+      }
+      // Stars: ask for the results when levels were just brought back, or when the phone still
+      // counts fewer levels than the server.
+      if (!changed && !behind) return false;
+      try {
+        final results = await _fetchResults();
+        final best = <String, Map<int, int>>{};
+        for (final r in results) {
+          if (r.level < 1 || (r.type != 'pre_test' && r.type != 'post_test')) continue;
+          final stars = starsFor(r.percentage);
+          final forEra = best.putIfAbsent(r.era, () => <int, int>{});
+          if (stars > (forEra[r.level] ?? 0)) forEra[r.level] = stars;
+        }
+        for (final era in allEras) {
+          final have = StorageService.getCompletedLevels(era.id);
+          for (final entry in (best[era.id] ?? const <int, int>{}).entries) {
+            if (entry.key > era.levels.length) continue;
+            if (entry.value > (have[entry.key] ?? 0)) {
+              await StorageService.saveLevelCompleted(era.id, entry.key, entry.value);
+              changed = true;
+            }
           }
         }
+      } catch (_) {
+        // Offline or too slow: the levels from the first step stay, with one star each.
       }
       return changed;
     } catch (_) {
-      return false; // offline, or no local storage (a test): the map stays as it was
+      return false; // no local storage (a test): the map stays as it was
     }
   }
 

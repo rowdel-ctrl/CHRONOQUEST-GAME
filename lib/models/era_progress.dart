@@ -8,12 +8,17 @@ class EraProgress {
   final bool bossDefeated;
   final int postTestScore;
 
+  /// Which levels the server counts as done (the level numbers). Empty when the server did not
+  /// say, as in the cached copy of an older version.
+  final List<int> completedLevels;
+
   const EraProgress({
     required this.eraId,
     this.levelsCompleted = 0,
     this.levelResults = const {},
     this.bossDefeated = false,
     this.postTestScore = 0,
+    this.completedLevels = const [],
   });
 
   bool get isCompleted => bossDefeated;
@@ -55,6 +60,7 @@ class EraProgress {
       levelsCompleted: completed.length,
       bossDefeated: json['isComplete'] as bool? ?? false,
       postTestScore: (json['postTestScore'] as num?)?.toInt() ?? 0,
+      completedLevels: [for (final n in completed) n.toInt()],
     );
   }
 

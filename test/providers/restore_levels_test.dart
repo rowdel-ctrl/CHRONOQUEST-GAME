@@ -117,6 +117,59 @@ void main() {
     expect(StorageService.getCompletedLevels('spanish'), {1: 2});
   });
 
+  // User report 2026-11-28 (1.19.0 install cleared the app data): the coins, points and badges
+  // came back from the server but the levels stayed at 0/10, because the heavy results download
+  // failed. The era list the server sends already names the finished levels.
+  test('the levels come back from the era list even when the heavy results download fails', () async {
+    final notifier = make(
+      server: {
+        'pre-colonial': const EraProgress(
+            eraId: 'pre-colonial', levelsCompleted: 4, completedLevels: [1, 2, 3, 4]),
+        'spanish': const EraProgress(eraId: 'spanish', levelsCompleted: 1, completedLevels: [1]),
+      },
+      results: () async => throw 'timed out',
+    );
+    await notifier.loadProgress();
+    expect(StorageService.getCompletedLevels('pre-colonial'), {1: 1, 2: 1, 3: 1, 4: 1});
+    expect(StorageService.getCompletedLevels('spanish'), {1: 1});
+    expect(notifier.state.error, isNull);
+  });
+
+  test('with the era list and the results both there, the real stars are filled in', () async {
+    final notifier = make(
+      server: {
+        'pre-colonial':
+            const EraProgress(eraId: 'pre-colonial', levelsCompleted: 2, completedLevels: [1, 2]),
+      },
+      results: () async => [_r('pre-colonial', 1, 100), _r('pre-colonial', 2, 75)],
+    );
+    await notifier.loadProgress();
+    expect(StorageService.getCompletedLevels('pre-colonial'), {1: 3, 2: 2});
+  });
+
+  test('levels already on the phone keep their stars, and a level past the era is ignored', () async {
+    await StorageService.saveLevelCompleted('pre-colonial', 1, 3);
+    final notifier = make(
+      server: {
+        'pre-colonial': const EraProgress(
+            eraId: 'pre-colonial', levelsCompleted: 3, completedLevels: [1, 2, 99]),
+      },
+      results: () async => throw 'offline',
+    );
+    await notifier.loadProgress();
+    expect(StorageService.getCompletedLevels('pre-colonial'), {1: 3, 2: 1});
+  });
+
+  test('the era list from the server is kept by the model', () {
+    final p = EraProgress.fromJson({
+      'era': 'spanish',
+      'completedLevels': [1, 3],
+      'isComplete': false,
+    });
+    expect(p.completedLevels, [1, 3]);
+    expect(p.levelsCompleted, 2);
+  });
+
   test('offline: the map stays as it was and nothing throws', () async {
     final notifier = make(server: _server(3), results: () async => throw 'offline');
     await notifier.loadProgress();
