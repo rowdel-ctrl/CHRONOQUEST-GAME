@@ -103,9 +103,13 @@ class ProgressNotifier extends StateNotifier<ProgressState> {
         }
         if (onServer.levelsCompleted > StorageService.getCompletedLevels(era.id).length) behind = true;
       }
-      // Stars: ask for the results when levels were just brought back, or when the phone still
-      // counts fewer levels than the server.
-      if (!changed && !behind) return false;
+      // The server's list counts only levels played at 60 % and up, but the game counts a level
+      // as done at any score, so a learner whose results are mostly lower has few or none in that
+      // list. A phone that knows no level at all therefore asks for the results too (a brand-new
+      // learner has none, so that answer is tiny).
+      final knowsNothing = allEras.every((era) => StorageService.getCompletedLevels(era.id).isEmpty);
+      // The results: they give the real stars, and every level the list leaves out.
+      if (!changed && !behind && !knowsNothing) return false;
       try {
         final results = await _fetchResults();
         final best = <String, Map<int, int>>{};

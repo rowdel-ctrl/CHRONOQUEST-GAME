@@ -273,7 +273,10 @@ class ApiService {
       } else if (data is List) {
         for (final item in data) {
           if (item is Map<String, dynamic>) {
-            final eraId = item['eraId'] as String? ?? '';
+            // The server names the era "era" (and EraProgress.fromJson reads "era"). This read
+            // "eraId", so every era was skipped and the game saw no server progress at all: the
+            // restore of a wiped phone never ran (user report, 2026-11-29).
+            final eraId = (item['era'] ?? item['eraId']) as String? ?? '';
             if (eraId.isNotEmpty) {
               progress[eraId] = EraProgress.fromJson(item);
               StorageService.cacheEraProgress(eraId, item);
