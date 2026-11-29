@@ -3,7 +3,7 @@
 > **Chat nickname: GAME.** This file is for the game app only (`CHRONO-GAMEAPP`). The board that shows all three chats is `../HANDOFF.md`. Dashboard: `../CHRONO-DASHBOARD/HANDOFF.md`. Landing page: `../CHRONO-LANDING/HANDOFF.md`.
 > At the end of a session add a dated entry at the top (automatically, without asking). Keep the newest entry under one page. Keep this file under about 400 lines: when it grows past that, move the oldest entries in full to `docs/handoff-archive/` and leave a one-line pointer under "Older entries" at the bottom.
 
-**Date:** 2026-11-29 (newest: BUILT TEST 1.21.0 (95,290,350 bytes), installed on the user's phone 22101316G, COMMITTED; full suite 2,376 pass, analyze clean; student build NOT made)
+**Date:** 2026-11-29 (newest: BUILT TEST 1.21.1 (installed on the user's phone 22101316G) and student 1.21.1 (ChronoQuest-1.21.1-all.apk, not installed), COMMITTED; fixes after 1.21.0: a bubble hides while another screen covers its screen; a drag is not a tap on the target; HUD and question tip searches are limited; full suite 2,379 pass, analyze clean)
 **From:** Claude Sonnet 5.5
 - **The full tour (user: "make it more detailed, shows every screen", then "build all now").**
   - **Look:** `lib/widgets/tour_bubble.dart` (one speech bubble: gold pulsing ring on the target, pointer toward it, Next/Skip/Got it, touches pass through, a Material above the text so there is no yellow underline).

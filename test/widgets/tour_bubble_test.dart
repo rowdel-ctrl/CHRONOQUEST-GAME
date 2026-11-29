@@ -72,6 +72,39 @@ void main() {
     expect(find.text('Pick your hero'), findsOneWidget);
   });
 
+  testWidgets('a drag that ends on the target is not heard as a tap', (tester) async {
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    var heard = 0;
+    await tester.pumpWidget(_app(
+      target: const Rect.fromLTWH(20, 20, 760, 360),
+      onTargetTap: () => heard++,
+    ));
+
+    await tester.dragFrom(const Offset(100, 300), const Offset(300, 0));
+    await tester.pump();
+    expect(heard, 0, reason: 'a swipe is not a choice');
+  });
+
+  testWidgets('a tap on a target too big for a ring is still heard', (tester) async {
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    var heard = 0;
+    await tester.pumpWidget(_app(
+      target: const Rect.fromLTWH(20, 20, 760, 360),
+      onTargetTap: () => heard++,
+    ));
+
+    expect(find.byKey(TourBubble.ringKey), findsNothing);
+    await tester.tapAt(const Offset(400, 300));
+    await tester.pump();
+    expect(heard, 1);
+  });
+
   testWidgets('no target: no ring, the bubble floats at the top', (tester) async {
     await tester.pumpWidget(_app());
 

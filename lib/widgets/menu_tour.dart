@@ -208,6 +208,8 @@ class _MenuTourHostState extends State<MenuTourHost> {
   Timer? _follow;
   int _tries = 0;
 
+  ModalRoute<dynamic>? _route;
+
   @override
   void initState() {
     super.initState();
@@ -215,7 +217,32 @@ class _MenuTourHostState extends State<MenuTourHost> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // When another screen is opened over this one, this screen stays alive underneath: its
+    // bubble must go away, and come back when the screen is uncovered.
+    final route = ModalRoute.of(context);
+    if (route != _route) {
+      _route?.secondaryAnimation?.removeStatusListener(_coverChanged);
+      _route = route;
+      route?.secondaryAnimation?.addStatusListener(_coverChanged);
+    }
+  }
+
+  void _coverChanged(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) {
+      // Uncovered again (the screen on top was closed).
+      _tries = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offer());
+    } else {
+      // Another screen is coming up (or is up): take the bubble away.
+      _close();
+    }
+  }
+
+  @override
   void dispose() {
+    _route?.secondaryAnimation?.removeStatusListener(_coverChanged);
     _follow?.cancel();
     _entry?.remove();
     _entry = null;
@@ -238,6 +265,8 @@ class _MenuTourHostState extends State<MenuTourHost> {
   /// looked for again a few times (the screen may still be loading).
   void _offer() {
     if (!mounted || _entry != null) return;
+    // Only on the screen the student is looking at, not on one covered by another.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     final steps = menuTourSteps();
     final done = _readDone();
     final index = [

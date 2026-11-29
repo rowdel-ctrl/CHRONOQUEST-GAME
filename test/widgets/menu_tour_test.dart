@@ -13,7 +13,9 @@ class _Store {
 }
 
 /// A stand-in menu screen: two controls the tour can point at.
-Widget _host(String screen, _Store store) => MaterialApp(
+Widget _host(String screen, _Store store, {GlobalKey<NavigatorState>? navigatorKey}) =>
+    MaterialApp(
+      navigatorKey: navigatorKey,
       home: MenuTourHost(
         screen: screen,
         targets: const {'choose': _choose, 'shop': _shop},
@@ -107,6 +109,30 @@ void main() {
 
     expect(store.done, all);
     expect(find.byKey(menuTourNextKey), findsNothing);
+  });
+
+  testWidgets(
+      'the bubble goes away while another screen is opened over its screen, and comes back after',
+      (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_host('character-selection', _Store(0), navigatorKey: navigator));
+    await _settle(tester);
+    expect(find.byKey(menuTourNextKey), findsOneWidget);
+
+    // e.g. the student taps the Profile button: the hero screen stays alive underneath.
+    navigator.currentState!.push(MaterialPageRoute<void>(
+      builder: (_) => const Scaffold(body: Text('on top')),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('on top'), findsOneWidget);
+    expect(find.byKey(menuTourNextKey), findsNothing, reason: 'no bubble over another screen');
+
+    navigator.currentState!.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await _settle(tester);
+    expect(find.byKey(menuTourNextKey), findsOneWidget, reason: 'back on its own screen');
   });
 
   testWidgets('a finished tour shows nothing', (tester) async {

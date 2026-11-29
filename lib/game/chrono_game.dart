@@ -802,6 +802,12 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   /// a tip over a question card finds the game already paused and leaves it so).
   bool _pausedByTip = false;
 
+  // Game time before which a HUD widget is not looked for again; and how many more times the
+  // question card's clock may look for a card tip (a part of the card that never shows up, such
+  // as the power-ups after an answer, must not be searched for all through the question).
+  double _hudProbeAt = 0;
+  int _pollBudget = 0;
+
   void _tryShowTip() {
     if (activeTip != null || _pendingTips.isEmpty) return;
     // A question pauses the game, so no game time passes while its card is open.
@@ -814,8 +820,13 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
         rect = _controlRect(tip.control);
         if (rect == null) continue;
       } else if (tip.hudKey != null) {
+        // Looking for a widget walks the screen's widget tree: not every frame.
+        if (!questionShowing && _gameTime < _hudProbeAt) continue;
         rect = _hudRect(tip.hudKey!);
-        if (rect == null) continue; // not on screen yet
+        if (rect == null) {
+          _hudProbeAt = _gameTime + 0.3;
+          continue; // not on screen yet
+        }
       } else if (tip.follow != null) {
         final thing = tip.follow!();
         if (thing == null) continue; // not there yet
@@ -895,6 +906,7 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
     // On a question card no game time passes: its next tip comes after a short breath.
     if (questionShowing) {
       _tipBreathUntil = DateTime.now().add(const Duration(milliseconds: 500));
+      _pollBudget = 20; // a tip was just read: the next one gets its own two seconds
     }
   }
 
@@ -904,9 +916,12 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   /// Called by the question card's own clock: the game is paused behind the card, so update()
   /// does not run, and the card's parts need a few tries to be on screen.
   void pollTips() {
-    if (!questionShowing || activeTip != null) return;
+    if (!questionShowing || activeTip != null || _pollBudget <= 0) return;
     if (DateTime.now().isBefore(_tipBreathUntil)) return;
-    if (_pendingTips.any(_isQuestionTip)) _tryShowTip();
+    if (_pendingTips.any(_isQuestionTip)) {
+      _pollBudget--; // about two seconds of looking (the clock calls this ten times a second)
+      _tryShowTip();
+    }
   }
 
   /// A question just opened (the game is paused behind its card): asks for the card's tips.
@@ -932,6 +947,7 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
     );
     // The card slides in first; the card's clock then calls pollTips() until a tip shows.
     _tipBreathUntil = DateTime.now().add(const Duration(milliseconds: 600));
+    _pollBudget = 20;
   }
 
   /// The question is over: its tips are no use any more. A tip not shown yet may come back with

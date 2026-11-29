@@ -54,6 +54,9 @@ class TourBubble extends StatefulWidget {
 
 class _TourBubbleState extends State<TourBubble>
     with SingleTickerProviderStateMixin {
+  // Where the current press on the target began (null when no press is going on).
+  Offset? _downAt;
+
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 800),
@@ -105,6 +108,27 @@ class _TourBubbleState extends State<TourBubble>
       var tailUp = false;
       double? tailX;
 
+      // A tap on the target is heard (and still reaches the control under it), also when
+      // the target is too big to get a ring: the era picture, for one.
+      if (target != null && widget.onTargetTap != null) {
+        children.add(Positioned.fromRect(
+          rect: target,
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (e) => _downAt = e.position,
+            onPointerUp: (e) {
+              final start = _downAt;
+              _downAt = null;
+              // A tap, not a drag: a swipe across the era picture must not count as choosing it.
+              if (start != null && (e.position - start).distance < 16) {
+                widget.onTargetTap!();
+              }
+            },
+            child: const SizedBox.expand(),
+          ),
+        ));
+      }
+
       if (pointAt != null) {
         final ring = pointAt.inflate(6);
         children.add(Positioned.fromRect(
@@ -131,17 +155,6 @@ class _TourBubbleState extends State<TourBubble>
             ),
           ),
         ));
-        if (widget.onTargetTap != null) {
-          children.add(Positioned.fromRect(
-            rect: pointAt,
-            child: Listener(
-              behavior: HitTestBehavior.translucent,
-              onPointerUp: (_) => widget.onTargetTap!(),
-              child: const SizedBox.expand(),
-            ),
-          ));
-        }
-
         final fitsBelow = ring.bottom + _gap + _estimatedHeight <= h;
         final fitsAbove = ring.top - _gap - _estimatedHeight >= 0;
         // Below the target when it is in the upper half, above it otherwise; the other
