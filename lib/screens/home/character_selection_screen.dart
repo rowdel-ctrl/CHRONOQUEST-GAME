@@ -13,6 +13,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/hearts_pill.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_chip.dart';
+import '../../widgets/menu_tour.dart' show MenuTourHost;
 import '../../widgets/particles.dart';
 import '../../widgets/pixel_icon.dart';
 import '../../core/app_language.dart';
@@ -79,6 +80,14 @@ class _Motion {
 /// when bought, and jumps and runs off when chosen. All of it is made from the
 /// frames the heroes already have (walking and jumping) plus light, dust, sparks and
 /// confetti, and all of it stops when the phone is set to remove animations.
+/// The buttons along the top of the hero screen, for the menu tour's pointer.
+const Key heroTrophyKey = Key('hero_chip_trophy');
+const Key heroPracticeKey = Key('hero_chip_practice');
+const Key heroHeartsKey = Key('hero_chip_hearts');
+const Key heroHelpKey = Key('hero_chip_help');
+const Key heroProfileKey = Key('hero_chip_profile');
+const Key heroSettingsKey = Key('hero_chip_settings');
+
 class CharacterSelectionScreen extends ConsumerStatefulWidget {
   const CharacterSelectionScreen({super.key});
 
@@ -283,12 +292,14 @@ class _CharacterSelectionScreenState
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           MenuChip(
+                            key: heroTrophyKey,
                             icon: PixelGlyph.trophy,
                             tooltip: 'Leaderboard',
                             onTap: () => context.push('/leaderboard'),
                           ),
                           const SizedBox(width: 4),
                           MenuChip(
+                            key: heroPracticeKey,
                             icon: PixelGlyph.play,
                             tooltip: T('Pagsasanay'),
                             onTap: () => context.push('/practice'),
@@ -307,15 +318,21 @@ class _CharacterSelectionScreenState
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const HeartsPill(),
+                          const HeartsPill(key: heroHeartsKey),
                           const SizedBox(width: 4),
-                          _HelpChip(onTap: () => context.push('/tutorial')),
+                          _HelpChip(
+                            key: heroHelpKey,
+                            // HELP starts the tour again (menu bubbles and the first-level tips).
+                            onTap: () => MenuTourHost.replay(context),
+                          ),
                           MenuChip(
+                            key: heroProfileKey,
                             icon: PixelGlyph.profile,
                             tooltip: 'Profile',
                             onTap: () => context.push('/profile'),
                           ),
                           MenuChip(
+                            key: heroSettingsKey,
                             icon: PixelGlyph.gear,
                             tooltip: 'Settings',
                             onTap: () => context.push('/settings'),
@@ -1041,7 +1058,7 @@ class _Arrow extends StatelessWidget {
 /// was a book icon that said nothing. 48 wide and tall to hit, like the menu chips.
 class _HelpChip extends StatelessWidget {
   final VoidCallback onTap;
-  const _HelpChip({required this.onTap});
+  const _HelpChip({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -17,7 +17,9 @@ import '../services/api_service.dart';
 import '../services/audio_service.dart';
 import '../services/storage_service.dart';
 import '../core/app_language.dart';
+import 'overlays/tour_keys.dart';
 import 'overlays/tour_tip_overlay.dart';
+import '../widgets/menu_tour.dart' show findRenderBoxByKey;
 import '../screens/home/era_selection_screen.dart' show eraCardColor;
 import 'answer_point_handler.dart';
 import 'art_scale.dart';
@@ -509,10 +511,16 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   void update(double dt) {
     super.update(dt);
     _gameTime += dt;
-    if (_pendingTips.isNotEmpty &&
-        activeTip == null &&
-        _gameTime >= _tipReadyAt) {
-      _showNextTip();
+    _tryShowTip();
+    // The student moved the joystick: the "move" tip was waiting for that.
+    if (activeTip?.control == TourControl.move && gameInput.horizontal.abs() > 0.3) {
+      closeTourTip();
+    }
+    // The question is over: its tips are no use any more.
+    if (!questionShowing &&
+        (_pendingTips.any(_isQuestionTip) ||
+            (activeTip != null && _isQuestionTip(activeTip!)))) {
+      _dropQuestionTips();
     }
 
     // Set after super.update(dt) so it reflects this frame's player
@@ -544,13 +552,19 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   void onPlayerJump() {
     if (bossDefeat != null) return _skipBossDefeat();
     if (gateReveal != null) return gateReveal!.skip();
-    if (!questionShowing) player.jump();
+    if (!questionShowing) {
+      player.jump();
+      _tipActionDone(TourControl.jump);
+    }
   }
 
   void onPlayerAttack() {
     if (bossDefeat != null) return _skipBossDefeat();
     if (gateReveal != null) return gateReveal!.skip();
-    if (!questionShowing) player.attack();
+    if (!questionShowing) {
+      player.attack();
+      _tipActionDone(TourControl.attack);
+    }
   }
 
   /// Spends one heart from the shared pool and plays the hurt reaction.
@@ -740,38 +754,200 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   }
 
   // ─── IN-LEVEL TIPS ────────────────────────────────────────────────────────
-  // A tip is asked for while the level plays and shown on the next frame. It
-  // pauses the game until "Got it", and shows once per phone (saved).
+  // A tip is asked for while the level plays, and shown once what it points at is
+  // there and on screen. A tip about a thing in the level pauses the game until
+  // "Got it"; a tip about a control (jump, attack) leaves the game running and closes
+  // when the student really uses it. Each shows once per phone (saved).
   final List<TourTip> _pendingTips = [];
   final Set<String> _tipsAsked = {};
-  // Game time after which a queued tip may show: lets new components finish loading first.
+  final Set<String> _followSeen = {};
+  // Game time after which a queued tip may show: lets new components finish loading,
+  // and gives a breath after the last tip.
   double _tipReadyAt = 0;
 
   /// The tip on screen now, or null.
   TourTip? activeTip;
 
+  /// Where the thing it points at is on the overlay (the same pixels as the canvas).
+  Rect? activeTipRect;
+
   /// Asks for a tip once: skipped if the phone already showed it or it is queued.
-  void requestTip(String id, String title, String body) {
+  void requestTip(
+    String id,
+    String title,
+    String body, {
+    String? hint,
+    TourControl control = TourControl.none,
+    PositionComponent? Function()? follow,
+    Key? hudKey,
+  }) {
     if (_tipsAsked.contains(id) || StorageService.hasSeenTip(id)) return;
     _tipsAsked.add(id);
-    if (_pendingTips.isEmpty) _tipReadyAt = _gameTime + 0.5;
-    _pendingTips.add(TourTip(id: id, title: title, body: body));
+    if (_pendingTips.isEmpty && activeTip == null) _tipReadyAt = _gameTime + 0.5;
+    _pendingTips.add(TourTip(
+      id: id,
+      title: title,
+      body: body,
+      hint: hint,
+      control: control,
+      follow: follow,
+      hudKey: hudKey,
+    ));
   }
 
-  void _showNextTip() {
-    activeTip = _pendingTips.removeAt(0);
-    pauseEngine();
-    overlays.add('TourTip');
+  /// Question tips (ids start with "q_") belong to the question card; every other tip to the level.
+  static bool _isQuestionTip(TourTip tip) => tip.id.startsWith('q_');
+
+  /// True while a tip the game itself paused is on screen (so closing it resumes the game;
+  /// a tip over a question card finds the game already paused and leaves it so).
+  bool _pausedByTip = false;
+
+  void _tryShowTip() {
+    if (activeTip != null || _pendingTips.isEmpty) return;
+    // A question pauses the game, so no game time passes while its card is open.
+    if (!questionShowing && _gameTime < _tipReadyAt) return;
+    for (final tip in List.of(_pendingTips)) {
+      // On a question card only its own tips; in the level only the level's.
+      if (_isQuestionTip(tip) != questionShowing) continue;
+      Rect? rect;
+      if (tip.control != TourControl.none) {
+        rect = _controlRect(tip.control);
+        if (rect == null) continue;
+      } else if (tip.hudKey != null) {
+        rect = _hudRect(tip.hudKey!);
+        if (rect == null) continue; // not on screen yet
+      } else if (tip.follow != null) {
+        final thing = tip.follow!();
+        if (thing == null) continue; // not there yet
+        if (!thing.isMounted) {
+          // It came and went (a hopper killed before it was seen): no tip for it.
+          if (_followSeen.contains(tip.id)) _pendingTips.remove(tip);
+          continue;
+        }
+        _followSeen.add(tip.id);
+        rect = _worldRect(thing);
+        if (!Rect.fromLTWH(0, 0, canvasSize.x, canvasSize.y).contains(rect.center)) {
+          continue; // wait until it is on screen
+        }
+      }
+      _pendingTips.remove(tip);
+      activeTip = tip;
+      activeTipRect = rect;
+      if (!tip.waitsForAction && !paused) {
+        pauseEngine();
+        _pausedByTip = true;
+      }
+      overlays.add('TourTip');
+      return;
+    }
   }
 
-  /// "Got it": saves the tip as seen, hides it and lets the level run again.
+  /// A widget on the HUD or the question card, as a rectangle on the overlay. Null when it
+  /// is not on screen (yet).
+  Rect? _hudRect(Key key) {
+    final root = WidgetsBinding.instance.rootElement;
+    final here = buildContext?.findRenderObject();
+    if (root == null || here is! RenderBox || !here.attached) return null;
+    final box = findRenderBoxByKey(root, key);
+    if (box == null) return null;
+    // Both corners, so a card that is scaled down to fit (FittedBox) is measured as drawn.
+    final a = here.globalToLocal(box.localToGlobal(Offset.zero));
+    final b = here.globalToLocal(box.localToGlobal(box.size.bottomRight(Offset.zero)));
+    return Rect.fromPoints(a, b);
+  }
+
+  /// A thing in the level, as a rectangle on the screen.
+  Rect _worldRect(PositionComponent c) {
+    final a = camera.localToGlobal(c.positionOfAnchor(Anchor.topLeft));
+    final b = camera.localToGlobal(c.positionOfAnchor(Anchor.bottomRight));
+    return Rect.fromPoints(Offset(a.x, a.y), Offset(b.x, b.y));
+  }
+
+  /// The joystick, the jump button or the attack button, as a rectangle on the screen.
+  Rect? _controlRect(TourControl control) {
+    final PositionComponent? piece = switch (control) {
+      TourControl.move =>
+        gameInput.scheme == ControlScheme.joystick ? gameInput.joystick : null,
+      TourControl.jump => gameInput.jumpButton,
+      TourControl.attack => gameInput.attackButton,
+      TourControl.none => null,
+    };
+    if (piece == null) return null;
+    final a = camera.viewport.localToGlobal(piece.positionOfAnchor(Anchor.topLeft));
+    final b = camera.viewport.localToGlobal(piece.positionOfAnchor(Anchor.bottomRight));
+    return Rect.fromPoints(Offset(a.x, a.y), Offset(b.x, b.y));
+  }
+
+  /// "Got it" (or Skip, or doing what the tip asked): saves the tip as seen, hides it,
+  /// and lets the level run again if it had paused it.
   void closeTourTip() {
     final tip = activeTip;
     if (tip == null) return;
     StorageService.markTipSeen(tip.id).ignore();
     activeTip = null;
+    activeTipRect = null;
     overlays.remove('TourTip');
-    resumeEngine();
+    if (_pausedByTip) {
+      _pausedByTip = false;
+      resumeEngine();
+    }
+    _tipReadyAt = _gameTime + 0.8;
+    // On a question card no game time passes: its next tip comes after a short breath.
+    if (questionShowing) {
+      _tipBreathUntil = DateTime.now().add(const Duration(milliseconds: 500));
+    }
+  }
+
+  // Real time before which the question card shows no tip (it slides in; or a tip was just closed).
+  DateTime _tipBreathUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Called by the question card's own clock: the game is paused behind the card, so update()
+  /// does not run, and the card's parts need a few tries to be on screen.
+  void pollTips() {
+    if (!questionShowing || activeTip != null) return;
+    if (DateTime.now().isBefore(_tipBreathUntil)) return;
+    if (_pendingTips.any(_isQuestionTip)) _tryShowTip();
+  }
+
+  /// A question just opened (the game is paused behind its card): asks for the card's tips.
+  /// Its parts slide in, so look for them a few times.
+  void requestQuestionTips() {
+    requestTip(
+      'q_answers',
+      T('Piliin ang sagot'),
+      T('Pindutin ang tamang sagot. Ang maling sagot ay may paliwanag para matuto ka.'),
+      hudKey: TourKeys.qAnswers,
+    );
+    requestTip(
+      'q_timer',
+      T('Ang oras'),
+      T('May limitadong oras ang bawat tanong. Humihinto ang oras habang binabasa mo ang mga tip.'),
+      hudKey: TourKeys.qTimer,
+    );
+    requestTip(
+      'q_powerups',
+      T('Mga power-up'),
+      T('Pindutin ang isa para gamitin. Ang 50/50 ay nagtatanggal ng dalawang maling sagot, at pinahihinto ng Time Freeze ang oras.'),
+      hudKey: TourKeys.qPowerups,
+    );
+    // The card slides in first; the card's clock then calls pollTips() until a tip shows.
+    _tipBreathUntil = DateTime.now().add(const Duration(milliseconds: 600));
+  }
+
+  /// The question is over: its tips are no use any more. A tip not shown yet may come back with
+  /// the next question.
+  void _dropQuestionTips() {
+    final stale = _pendingTips.where(_isQuestionTip).toList();
+    for (final tip in stale) {
+      _pendingTips.remove(tip);
+      _tipsAsked.remove(tip.id);
+    }
+    if (activeTip != null && _isQuestionTip(activeTip!)) closeTourTip();
+  }
+
+  /// The student used a control: closes the tip that was waiting for it.
+  void _tipActionDone(TourControl control) {
+    if (activeTip?.control == control) closeTourTip();
   }
 
   void startBossFight() {
@@ -780,6 +956,7 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
       'boss_rune',
       T('Lapitan ang rune'),
       T('Lapitan ang rune para sumagot. Lalabas ang tanong habang may paparating na atake.'),
+      follow: () => boss?.rune,
     );
     final level = tiledLevel;
     if (level != null &&
@@ -805,17 +982,62 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   /// saved as progress. Set by the practice route before the level starts.
   bool practice = false;
 
-  /// The two tips the practice room shows at its start (once per phone).
-  void requestPracticeTips() {
+  /// The tour tips of a first level (the practice room, or level 1 of the first era): the
+  /// controls first (the student does each one), then each part of the HUD. Each shows once
+  /// per phone, so whichever of the two the student plays first gets them.
+  void requestLevelTips() {
+    if (controlScheme == ControlScheme.joystick) {
+      requestTip(
+        'hud_move',
+        T('Gumalaw'),
+        T('Hilahin ang joystick para maglakad.'),
+        hint: T('Subukan mo na!'),
+        control: TourControl.move,
+      );
+    }
     requestTip(
-      'practice_jump',
+      'hud_jump',
       T('Tumalon'),
       T('Pindutin ang tumalon na button para lumundag sa butas.'),
+      hint: T('Subukan mo na!'),
+      control: TourControl.jump,
     );
     requestTip(
-      'practice_attack',
+      'hud_attack',
       T('Pag-atake'),
       T('Pindutin ang atake na button para tamaan ang kaaway.'),
+      hint: T('Subukan mo na!'),
+      control: TourControl.attack,
+    );
+    requestTip(
+      'hud_hearts',
+      T('Ang buhay mo'),
+      T('Ito ang buhay mo. Nawawalan ka ng isa kapag natamaan ka. Kapag naubos, tapos ang level.'),
+      hudKey: TourKeys.hearts,
+    );
+    requestTip(
+      'hud_kaalaman',
+      T('Ang Kaalaman mo'),
+      T('Ginagamit ito sa pag-atake. Ang tamang sagot sa artifact ay nagbibigay ng dagdag.'),
+      hudKey: TourKeys.kaalaman,
+    );
+    requestTip(
+      'hud_artifacts',
+      T('Mga artifact'),
+      T('Hanapin ang mga artifact at sagutin ang tanong. Kapag nasagot lahat, bubukas ang pinto.'),
+      hudKey: TourKeys.artifacts,
+    );
+    requestTip(
+      'hud_stats',
+      T('Puntos at barya'),
+      T('Ang bituin ay puntos mo, at ang barya ay pambili sa tindahan.'),
+      hudKey: TourKeys.stats,
+    );
+    requestTip(
+      'hud_pause',
+      T('I-pause'),
+      T('Dito mag-pause, mag-retry, o umalis sa level.'),
+      hudKey: TourKeys.pause,
     );
   }
 

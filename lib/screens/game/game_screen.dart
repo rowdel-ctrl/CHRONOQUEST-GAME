@@ -137,7 +137,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // Hearts stop regenerating while the level is on screen. Deferred a frame:
     // changing a provider is not allowed while the widget tree is building.
     Future<void>.microtask(_hearts.enterLevel);
-    if (widget.practice) game.requestPracticeTips();
+    // The tour tips of a first level: in the practice room, and in level 1 of the first era.
+    if (widget.practice || (widget.eraId == allEras.first.id && widget.level == 1)) {
+      game.requestLevelTips();
+    }
 
     // Set callbacks for navigation
     game.onLevelComplete = (score, correct, total, answers) {
@@ -383,9 +386,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         final tip = g.activeTip;
                         if (tip == null) return const SizedBox.shrink();
                         return TourTipWidget(
-                          title: tip.title,
-                          body: tip.body,
-                          onGotIt: g.closeTourTip,
+                          tip: tip,
+                          target: g.activeTipRect,
+                          onClose: g.closeTourTip,
                         );
                       },
                       'BossHealthOverlay': (context, game) =>

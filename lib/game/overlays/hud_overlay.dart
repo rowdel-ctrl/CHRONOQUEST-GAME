@@ -6,6 +6,7 @@ import '../chrono_game.dart';
 import 'gate_hud.dart';
 import 'hud_widgets.dart';
 import 'level_progress_bar.dart';
+import 'tour_keys.dart';
 import '../../core/app_language.dart';
 
 /// HUD overlay — health and Kaalaman bars, gate/artifact progress, score and
@@ -72,6 +73,7 @@ class HudOverlayWidget extends StatelessWidget {
                         game.overlays.add('PauseOverlay');
                       },
                       child: Container(
+                        key: TourKeys.pause,
                         width: 48,
                         height: 48,
                         alignment: Alignment.center,

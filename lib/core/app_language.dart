@@ -38,6 +38,70 @@ const Map<String, String> _en = {
   'Tumatalon ang hopper': 'Hoppers jump',
   'Umiwas sa singsing kapag bumagsak na ito.': 'Stay out of the ring when it lands.',
   'Gets ko': 'Got it',
+  'Subukan mo na!': 'Try it now!',
+  // The menu tour, later steps
+  'Ang puso mo': 'Your hearts',
+  'Nawawalan ka ng puso kapag natamaan ka. Bumabalik ito paglipas ng oras, o bumili sa tindahan.':
+      'You lose a heart when you get hit. They come back with time, or buy more in the shop.',
+  'Subukan ang mga kontrol dito. Walang nase-save.': 'Try the controls here. Nothing is saved.',
+  'Ang ranggo': 'The leaderboard',
+  'Tingnan kung nasaan ka sa klase at sa paaralan.':
+      'See where you stand in your class and your school.',
+  'Tulong': 'Help',
+  'Pindutin ito para ulitin ang gabay na ito, kahit kailan.':
+      'Tap this to replay this guide, any time.',
+  'Ang profile mo': 'Your profile',
+  'Makikita dito ang bayani, progreso, at mga badge mo.':
+      'See your hero, progress and badges here.',
+  'Mga setting': 'Settings',
+  'Tunog, kontrol, at wika ay dito.': 'Sound, controls and language are here.',
+  'Ang boss level': 'The boss level',
+  'Ang huling level ng bawat panahon. Talunin ito para mabuksan ang susunod na aklat.':
+      'The last level of each era. Beat it to open the next book.',
+  'Ang barya mo': 'Your coins',
+  'Kumikita ka ng barya sa bawat level.': 'You earn coins in every level.',
+  'Kapag paubos na ang puso, bumili dito.': 'Running low on hearts? Buy one here.',
+  'Mga power-up': 'Power-ups',
+  'Tumutulong sila sa mga tanong: 50/50, Time Freeze, at Shield.':
+      'They help with questions: 50/50, Time Freeze and Shield.',
+  'Ang progreso mo': 'Your progress',
+  'Isang bar para sa bawat panahon.': 'One bar for each era.',
+  'Mga badge': 'Badges',
+  'Nakukuha mo ito sa magaling na paglalaro.': 'You earn them for playing well.',
+  'Ang Kodeks': 'The Codex',
+  'Dito ang mga kaalamang nakolekta mo.': 'The facts you collect are kept here.',
+  'Ayusin ang musika at mga tunog.': 'Adjust the music and the sounds.',
+  'Pumili ng joystick o mga arrow button.': 'Choose the joystick or the arrow buttons.',
+  'Pumili ng Tagalog o English.': 'Choose Tagalog or English.',
+  'Mga artifact na napanalunan': 'Artifacts you won',
+  'Ito ang mga artifact na nasagot mo nang tama.': 'These are the artifacts you answered right.',
+  'Ito ang kinita mo sa level na ito.': 'This is what you earned in this level.',
+  // The first-level tips (the HUD)
+  'Gumalaw': 'Move',
+  'Hilahin ang joystick para maglakad.': 'Drag the joystick to walk.',
+  'Ang buhay mo': 'Your health',
+  'Ito ang buhay mo. Nawawalan ka ng isa kapag natamaan ka. Kapag naubos, tapos ang level.':
+      'This is your health. You lose one when you get hit. At zero the level is over.',
+  'Ang Kaalaman mo': 'Your Kaalaman',
+  'Ginagamit ito sa pag-atake. Ang tamang sagot sa artifact ay nagbibigay ng dagdag.':
+      'Attacks use it. Right answers on artifacts give you more.',
+  'Mga artifact': 'Artifacts',
+  'Hanapin ang mga artifact at sagutin ang tanong. Kapag nasagot lahat, bubukas ang pinto.':
+      'Find the artifacts and answer their questions. When all are answered, the gate opens.',
+  'Puntos at barya': 'Score and coins',
+  'Ang bituin ay puntos mo, at ang barya ay pambili sa tindahan.':
+      'The star is your score. Coins buy things in the shop.',
+  'I-pause': 'Pause',
+  'Dito mag-pause, mag-retry, o umalis sa level.': 'Pause here to retry or leave the level.',
+  // The first question's tips
+  'Piliin ang sagot': 'Choose an answer',
+  'Pindutin ang tamang sagot. Ang maling sagot ay may paliwanag para matuto ka.':
+      'Tap the right answer. A wrong one shows an explanation so you can learn.',
+  'Ang oras': 'The clock',
+  'May limitadong oras ang bawat tanong. Humihinto ang oras habang binabasa mo ang mga tip.':
+      'Every question has a time limit. The clock waits while you read the tips.',
+  'Pindutin ang isa para gamitin. Ang 50/50 ay nagtatanggal ng dalawang maling sagot, at pinahihinto ng Time Freeze ang oras.':
+      'Tap one to use it. 50/50 removes two wrong answers, and Time Freeze stops the clock.',
   'Pumili ng bayani': 'Pick your hero',
   'Pindutin ang PILIIN para laruin gamit ang bayani mo.': 'Tap CHOOSE to play as this hero.',
   'Ang tindahan': 'The shop',

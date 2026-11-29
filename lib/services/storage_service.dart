@@ -301,19 +301,9 @@ class StorageService {
     await appBox.put(_languageKey, code);
   }
 
-  // ─── TUTORIAL ─────────────────────────────────────────────────────────────
-  static const _tutorialSeenKey = 'has_seen_tutorial';
-
-  static bool hasSeenTutorial() {
-    return appBox.get(_tutorialSeenKey, defaultValue: false) as bool;
-  }
-
-  static Future<void> markTutorialSeen() async {
-    await appBox.put(_tutorialSeenKey, true);
-  }
-
-  // ─── IN-LEVEL TIPS (speech bubbles: boss rune, hoppers) ───────────────────
-  static String _tipKey(String id) => 'tip_seen_$id';
+  // ─── IN-LEVEL TIPS (speech bubbles: boss rune, hoppers, the HUD, the first question) ──
+  static const _tipPrefix = 'tip_seen_';
+  static String _tipKey(String id) => '$_tipPrefix$id';
 
   /// Whether the tip [id] was already shown on this phone. False if storage is unavailable.
   static bool hasSeenTip(String id) {
@@ -329,24 +319,50 @@ class StorageService {
   }
 
   // ─── MENU TOUR (speech bubbles on the hero, era and level screens) ─────────
-  static const _menuTourStepKey = 'menu_tour_step';
+  static const _menuTourDoneKey = 'menu_tour_done';
 
-  /// The step the menu tour is on (0 = first). Equal to the step count when it is done.
-  static int getMenuTourStep() {
+  // Kept in memory too: a write to the box finishes a moment later, and the next screen
+  // must already see the step as done.
+  static int? _menuTourDoneCache;
+
+  /// Which menu tour steps are done, one bit per step (bit 0 = the first step).
+  static int getMenuTourDone() {
+    final cached = _menuTourDoneCache;
+    if (cached != null) return cached;
     try {
-      return appBox.get(_menuTourStepKey, defaultValue: 0) as int;
+      return appBox.get(_menuTourDoneKey, defaultValue: 0) as int;
     } catch (_) {
       return 0;
     }
   }
 
-  static Future<void> setMenuTourStep(int step) async {
+  static Future<void> setMenuTourDone(int mask) async {
+    _menuTourDoneCache = mask;
     try {
-      await appBox.put(_menuTourStepKey, step);
+      await appBox.put(_menuTourDoneKey, mask);
     } catch (_) {
       // storage unavailable: the tour simply shows again next time
     }
   }
+
+  /// HELP on the hero screen: the whole tour (the menu bubbles and every in-level tip) will
+  /// show again.
+  static Future<void> resetTour() async {
+    _menuTourDoneCache = 0;
+    try {
+      final tips = [
+        for (final key in appBox.keys)
+          if (key is String && key.startsWith(_tipPrefix)) key,
+      ];
+      await appBox.deleteAll(tips);
+      await appBox.put(_menuTourDoneKey, 0);
+    } catch (_) {
+      // storage unavailable: nothing was saved, so there is nothing to clear
+    }
+  }
+
+  /// Clears the in-memory copy (tests, and logout through [clearAll]).
+  static void forgetTourCache() => _menuTourDoneCache = null;
 
   /// Whether the story of an era was read through on this phone (the background
   /// screen then shows LAKTAWAN and has no locks).
@@ -531,7 +547,7 @@ class StorageService {
   ///    per student and the next student never sees them;
   ///  - the last sign-in, so the next one only asks for the password;
   ///  - settings that belong to the phone, not the student: sound, controls, the
-  ///    tutorial flag and the tester's Test Mode switch.
+  ///    tour (what has been shown) and the tester's Test Mode switch.
   /// Everything else is per phone and is wiped, so the next student starts clean:
   /// the student, level progress, the codex, the queued results and the
   /// downloaded questions.
@@ -540,6 +556,7 @@ class StorageService {
       (key.startsWith('wallet_') ||
           key.startsWith('badges_') ||
           key.startsWith(_heartsPerStudentPrefix) ||
+          key.startsWith(_tipPrefix) ||
           _keptAcrossLogout.contains(key));
 
   static const _keptAcrossLogout = {
@@ -551,7 +568,7 @@ class StorageService {
     'sound_volume',
     'music_volume',
     _controlSchemeKey,
-    _tutorialSeenKey,
+    _menuTourDoneKey,
     _unlockAllKey,
     _updateDismissedKey,
     _languageKey,

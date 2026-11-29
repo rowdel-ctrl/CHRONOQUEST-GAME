@@ -6,6 +6,7 @@ import '../../models/question.dart';
 import 'answer_feedback.dart';
 import 'question_layout.dart';
 import 'question_widgets.dart';
+import 'tour_keys.dart';
 import '../../core/app_language.dart';
 
 /// The quiz card: header chips, question text, 2×2 answer grid, and either the
@@ -203,12 +204,13 @@ class QuestionCard extends StatelessWidget {
             ),
             if (_timed)
               CountdownBar(
+                key: TourKeys.qTimer,
                 fraction: countdownFraction!,
                 secondsLeft: countdownSeconds,
                 frozen: countdownFrozen,
               )
             else
-              TimerChip(seconds: secondsElapsed),
+              TimerChip(key: TourKeys.qTimer, seconds: secondsElapsed),
           ],
         ),
         if (answered)
@@ -248,6 +250,7 @@ class QuestionCard extends StatelessWidget {
     final options = question.options;
     final rows = (options.length + 1) ~/ 2;
     return Column(
+      key: TourKeys.qAnswers,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < rows; i++) ...[
@@ -293,6 +296,7 @@ class QuestionCard extends StatelessWidget {
 
   Widget _powerups(QuestionLayout layout) {
     return Row(
+      key: TourKeys.qPowerups,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         PowerupButton(

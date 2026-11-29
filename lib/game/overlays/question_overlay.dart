@@ -68,7 +68,8 @@ class _QuestionOverlayWidgetState extends State<QuestionOverlayWidget>
     }
     widget.game.currentQuestion?.elapsedSeconds = 0;
     timer = async.Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && !answered) {
+      // The clock waits while a tour tip is on the card, so reading it costs no time.
+      if (mounted && !answered && widget.game.activeTip == null) {
         setState(() {
           secondsElapsed++;
           widget.game.currentQuestion?.elapsedSeconds = secondsElapsed;
@@ -86,6 +87,8 @@ class _QuestionOverlayWidgetState extends State<QuestionOverlayWidget>
     _clock = async.Timer.periodic(step, (_) {
       final countdown = _countdown;
       if (!mounted || answered || countdown == null) return;
+      widget.game.pollTips();
+      if (widget.game.activeTip != null) return;
       setState(() => countdown.tick(step.inMilliseconds / 1000));
       if (countdown.expired) _timeUp();
     });

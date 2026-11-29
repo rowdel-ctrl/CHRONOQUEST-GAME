@@ -4,6 +4,7 @@ import '../../core/combat_constants.dart';
 import '../../core/constants.dart';
 import '../../widgets/gate_icon.dart';
 import '../chrono_game.dart';
+import 'tour_keys.dart';
 import '../../core/app_language.dart';
 
 /// A row of equal segments, the first [filled] of them lit. Used for both
@@ -55,6 +56,7 @@ class HudStatusBars extends StatelessWidget {
         Semantics(
           label: TF('Buhay: {hearts} / {max}', {'hearts': hearts, 'max': GameConstants.maxHearts}),
           child: Container(
+            key: TourKeys.hearts,
             width: hpWidth,
             height: 26,
             decoration: BoxDecoration(
@@ -99,6 +101,7 @@ class HudStatusBars extends StatelessWidget {
         Semantics(
           label: TF('Kaalaman: {n}', {'n': game.kaalaman}),
           child: Container(
+            key: TourKeys.kaalaman,
             width: hpWidth * 0.72,
             height: 10,
             decoration: BoxDecoration(
@@ -145,6 +148,7 @@ class HudProgressPill extends StatelessWidget {
     return Semantics(
       label: TF('Mga artifact na nasagot: {a} ng {b}', {'a': game.artifactsAnswered, 'b': game.artifactsTotal}),
       child: Container(
+        key: TourKeys.artifacts,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
           color: AppColors.primaryDark.withValues(alpha: 0.75),
@@ -211,6 +215,7 @@ class HudStatsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: TourKeys.stats,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primaryDark,

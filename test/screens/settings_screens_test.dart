@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 /// Stands in for the real notifier, which writes to Hive (a write that never
-/// completes inside a widget test; see tutorial_screen_test.dart).
+/// completes inside a widget test; see test/widgets/menu_tour_test.dart).
 class _FakeScheme extends StateNotifier<ControlScheme>
     implements ControlSchemeNotifier {
   final List<ControlScheme> saved = [];

@@ -71,6 +71,7 @@ extension AnswerPointHandler on ChronoGame {
     questionShowing = true;
     pauseEngine();
     overlays.add('QuestionOverlay');
+    requestQuestionTips();
   }
 
   /// Resolves an answer to an artifact question.

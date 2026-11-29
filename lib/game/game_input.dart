@@ -46,6 +46,10 @@ class GameInput {
   /// exactly these away and leave jump and attack alone.
   final List<Component> _movementControls = [];
 
+  /// The jump and attack buttons once [setup] has run (the tour tips point at them).
+  HudButtonComponent? jumpButton;
+  HudButtonComponent? attackButton;
+
   GameInput({required this.game, this.scheme = ControlScheme.joystick});
 
   /// Horizontal input in -1..1, whichever scheme is active. The joystick gives
@@ -63,21 +67,23 @@ class GameInput {
   void setup() {
     _mountMovement();
 
-    final jumpButton = HudButtonComponent(
+    final jump = HudButtonComponent(
       button: _ActionDisc(_ActionIcon.jump, pressed: false),
       buttonDown: _ActionDisc(_ActionIcon.jump, pressed: true),
       margin: const EdgeInsets.only(right: 145, bottom: 35),
       onPressed: game.onPlayerJump,
     );
 
-    final attackButton = HudButtonComponent(
+    final attack = HudButtonComponent(
       button: _ActionDisc(_ActionIcon.attack, pressed: false),
       buttonDown: _ActionDisc(_ActionIcon.attack, pressed: true),
       margin: const EdgeInsets.only(right: 15, bottom: 35),
       onPressed: game.onPlayerAttack,
     );
 
-    game.camera.viewport.addAll([jumpButton, attackButton]);
+    game.camera.viewport.addAll([jump, attack]);
+    jumpButton = jump;
+    attackButton = attack;
   }
 
   /// Swaps the movement controls for [next]. Jump and attack stay mounted, and

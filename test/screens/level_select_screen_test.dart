@@ -58,7 +58,7 @@ Future<void> _open(
     for (final e in done.entries) {
       await StorageService.saveLevelCompleted(_era, e.key, e.value);
     }
-    await StorageService.markTutorialSeen();
+    // (starting a level no longer opens a slideshow first: nothing to mark as seen)
   });
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: !animations);

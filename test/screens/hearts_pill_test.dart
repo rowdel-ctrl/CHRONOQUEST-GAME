@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Stands in for GameNotifier, whose constructor starts a Hive write that
-/// never completes inside a widget test (see tutorial_screen_test.dart).
+/// never completes inside a widget test (see test/widgets/menu_tour_test.dart).
 class _FakeGame extends StateNotifier<GameState> implements GameNotifier {
   _FakeGame(int hearts)
       : super(GameState(hearts: HeartsState(count: hearts, regenStartMs: null)));

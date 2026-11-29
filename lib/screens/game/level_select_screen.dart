@@ -82,19 +82,11 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
     return completedLevels.containsKey(level - 1);
   }
 
-  /// The first-play tutorial gates here — the point a student actually
-  /// starts a level — rather than on character selection (effectively "on
-  /// app open"), which is what the playtest flagged as the wrong trigger.
   /// The level's lesson card comes next; it opens the game when it has been read
-  /// (or at once when the level has no lesson text).
+  /// (or at once when the level has no lesson text). How to play is taught by the tour
+  /// (bubbles on the menus and in the first level), not by a slideshow in between.
   void _startLevel(int level) {
-    if (!StorageService.hasSeenTutorial()) {
-      context.push('/tutorial').then((_) {
-        if (mounted) context.go('/lesson/${widget.eraId}/$level');
-      });
-    } else {
-      context.go('/lesson/${widget.eraId}/$level');
-    }
+    context.go('/lesson/${widget.eraId}/$level');
   }
 
   void _showNoHeartsDialog(BuildContext context, Duration? timeUntilNext) {

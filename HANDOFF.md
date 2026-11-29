@@ -3,7 +3,20 @@
 > **Chat nickname: GAME.** This file is for the game app only (`CHRONO-GAMEAPP`). The board that shows all three chats is `../HANDOFF.md`. Dashboard: `../CHRONO-DASHBOARD/HANDOFF.md`. Landing page: `../CHRONO-LANDING/HANDOFF.md`.
 > At the end of a session add a dated entry at the top (automatically, without asking). Keep the newest entry under one page. Keep this file under about 400 lines: when it grows past that, move the oldest entries in full to `docs/handoff-archive/` and leave a one-line pointer under "Older entries" at the bottom.
 
-**Date:** 2026-11-29 (newest: menu tour (B) and practice room (C) BUILT in the working tree, NOT committed, NO APK; full suite 2,372 pass, analyze clean; not tried on a phone)
+**Date:** 2026-11-29 (newest: BUILT TEST 1.21.0 (95,290,350 bytes), installed on the user's phone 22101316G, COMMITTED; full suite 2,376 pass, analyze clean; student build NOT made)
+**From:** Claude Sonnet 5.5
+- **The full tour (user: "make it more detailed, shows every screen", then "build all now").**
+  - **Look:** `lib/widgets/tour_bubble.dart` (one speech bubble: gold pulsing ring on the target, pointer toward it, Next/Skip/Got it, touches pass through, a Material above the text so there is no yellow underline).
+  - **A, menu tour:** `lib/widgets/menu_tour.dart`, 22 steps over hero, era, level map, shop, profile, settings and level-complete screens. Wrapped in `core/router.dart` with `MenuTourHost`. One bit per step in `menu_tour_done`: new steps go ONLY at the END of `menuTourSteps()`. Tapping the highlighted control also finishes a step. Scrolls the target into view. Remeasures while a screen slides in.
+  - **B, first-level tips:** `ChronoGame.requestLevelTips()` in the practice room and in level 1 of the first era: move, jump, attack (you do each), then hearts, Kaalaman, artifacts, score and coins, pause (`Got it`). Keys in `game/overlays/tour_keys.dart`.
+  - **C, first question:** `requestQuestionTips()` (answers, clock, power-ups). The game is paused behind a question, so the card's own clock calls `pollTips()`. The question clock waits while a tip shows.
+  - **Practice room** (`/practice`): level 1 of the first era, no hearts lost, nothing sent or saved, wallet untouched. Quit and Restart come back to the hero screen and the practice room.
+- **HELP replaces the old slideshow.** HELP on the hero screen calls `MenuTourHost.replay` (`StorageService.resetTour`: clears `menu_tour_done` and every `tip_seen_*`). The slideshow (`lib/screens/tutorial/`), its `/tutorial` route, its gate at the first level start and its two test files are DELETED. The tour marks survive a logout (per phone).
+- **Do not:** use the Hive box inside widget tests (it hangs; the tour host takes `readDone`/`saveDone` for tests). Do not leave `Future.delayed` timers in the game code (tests fail with a pending timer).
+- **Seen on the phone (1.20.1):** menu bubble with ring and arrow; practice jump tip with ring on the jump button, Try it now, closes on a real jump; the user confirmed the attack tip ring is on the red button. **Not seen yet (1.21.0, phone was locked):** the 18 new menu steps, HUD tips, question tips, HELP replay.
+- **Not done:** the student build (say "build apk"), telling LANDING (board request line says TEST 1.21.0).
+
+**Date:** 2026-11-29 (before: menu tour (B) and practice room (C), 1.20.0, committed bf669be)
 **From:** Claude Haiku 5.5
 - **User said "build both now carefully".**
   - **B, menu tour:** `lib/widgets/menu_tour.dart`. Four bubbles, each once per phone, in order: hero CHOOSE button, the shop, the era stage, the first level. Next, Skip, and a 1/4 counter. Step saved in Hive as `menu_tour_step`. Wrapped in `lib/core/router.dart` (`MenuTourHost`), so the screens barely changed; the era stage has `eraStageKey`.

@@ -5,6 +5,7 @@ import '../widgets/menu_tour.dart';
 import '../services/guest_mode.dart';
 import '../services/storage_service.dart';
 import 'constants.dart';
+import '../providers/game_provider.dart' show PowerUpKind;
 import '../screens/auth/language_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/change_password_screen.dart';
@@ -17,7 +18,6 @@ import '../screens/home/era_selection_screen.dart';
 import '../screens/settings/controls_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/settings/sound_screen.dart';
-import '../screens/tutorial/tutorial_screen.dart';
 import '../screens/game/background_history_screen.dart';
 import '../screens/game/full_story_screen.dart';
 import '../screens/game/lesson_card_screen.dart';
@@ -132,6 +132,12 @@ final GoRouter appRouter = GoRouter(
         targets: {
           'choose': CharacterSelectionScreen.chooseKey,
           'shop': CharacterSelectionScreen.shopKey,
+          'hearts': heroHeartsKey,
+          'practice': heroPracticeKey,
+          'trophy': heroTrophyKey,
+          'help': heroHelpKey,
+          'profile': heroProfileKey,
+          'settings': heroSettingsKey,
         },
         child: CharacterSelectionScreen(),
       ),
@@ -155,7 +161,15 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => const SettingsScreen(),
+      builder: (context, state) => const MenuTourHost(
+        screen: 'settings',
+        targets: {
+          'sound': SettingsScreen.soundKey,
+          'controls': SettingsScreen.controlsKey,
+          'language': SettingsScreen.languageKey,
+        },
+        child: SettingsScreen(),
+      ),
     ),
     GoRoute(
       path: '/settings/controls',
@@ -164,10 +178,6 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/settings/sound',
       builder: (context, state) => const SoundScreen(),
-    ),
-    GoRoute(
-      path: '/tutorial',
-      builder: (context, state) => const TutorialScreen(),
     ),
     GoRoute(
       path: '/background/:eraId',
@@ -184,13 +194,18 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/level-select/:eraId',
-      builder: (context, state) => MenuTourHost(
-        screen: 'level-select',
-        targets: {'level1': LevelSelectScreen.nodeKey(1)},
-        child: LevelSelectScreen(
-          eraId: state.pathParameters['eraId']!,
-        ),
-      ),
+      builder: (context, state) {
+        final eraId = state.pathParameters['eraId']!;
+        return MenuTourHost(
+          screen: 'level-select',
+          targets: {
+            'level1': LevelSelectScreen.nodeKey(1),
+            // The boss is the last level of the era.
+            'boss': LevelSelectScreen.nodeKey(getEraById(eraId).levels.length),
+          },
+          child: LevelSelectScreen(eraId: eraId),
+        );
+      },
     ),
     GoRoute(
       path: '/lesson/:eraId/:level',
@@ -215,15 +230,22 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/level-complete/:eraId/:level',
-      builder: (context, state) => LevelCompleteScreen(
-        eraId: state.pathParameters['eraId']!,
-        level: int.parse(state.pathParameters['level']!),
-        // GameScreen passes the finished attempt's real result here. Anything
-        // else reaching this route (deep link, hot restart) has no result to
-        // show, so it falls back to zeroes rather than invented numbers.
-        result: state.extra is LevelCompleteResult
-            ? state.extra! as LevelCompleteResult
-            : LevelCompleteResult.empty,
+      builder: (context, state) => MenuTourHost(
+        screen: 'level-complete',
+        targets: const {
+          'artifacts': LevelCompleteScreen.artifactsKey,
+          'coins': LevelCompleteScreen.coinsKey,
+        },
+        child: LevelCompleteScreen(
+          eraId: state.pathParameters['eraId']!,
+          level: int.parse(state.pathParameters['level']!),
+          // GameScreen passes the finished attempt's real result here. Anything
+          // else reaching this route (deep link, hot restart) has no result to
+          // show, so it falls back to zeroes rather than invented numbers.
+          result: state.extra is LevelCompleteResult
+              ? state.extra! as LevelCompleteResult
+              : LevelCompleteResult.empty,
+        ),
       ),
     ),
     GoRoute(
@@ -257,11 +279,27 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/shop',
-      builder: (context, state) => const ShopScreen(),
+      builder: (context, state) => MenuTourHost(
+        screen: 'shop',
+        targets: {
+          'coins': ShopScreen.coinsKey,
+          'heart': ShopScreen.buyHeartKey,
+          'power': ShopScreen.buyKey(PowerUpKind.fiftyFifty),
+        },
+        child: const ShopScreen(),
+      ),
     ),
     GoRoute(
       path: '/profile',
-      builder: (context, state) => const ProfileScreen(),
+      builder: (context, state) => MenuTourHost(
+        screen: 'profile',
+        targets: {
+          'era': ProfileScreen.eraKey(allEras.first.id),
+          'badges': ProfileScreen.badgesKey,
+          'codex': ProfileScreen.codexKey,
+        },
+        child: const ProfileScreen(),
+      ),
     ),
     GoRoute(
       path: '/badges',

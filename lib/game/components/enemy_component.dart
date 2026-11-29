@@ -207,6 +207,7 @@ class EnemyComponent extends SpriteAnimationComponent
         'hopper',
         T('Tumatalon ang hopper'),
         T('Umiwas sa singsing kapag bumagsak na ito.'),
+        follow: () => this,
       );
     }
     _move = switch (surprise) {

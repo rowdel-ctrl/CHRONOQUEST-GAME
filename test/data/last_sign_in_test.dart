@@ -97,17 +97,18 @@ void main() {
       await StorageService.setSoundVolume(0.4);
       await StorageService.setMusicVolume(0.2);
       await StorageService.setControlScheme(ControlScheme.arrows);
-      await StorageService.markTutorialSeen();
+      await StorageService.setMenuTourDone(7);
       await StorageService.setUnlockAll(true);
 
       await StorageService.clearAll();
+      StorageService.forgetTourCache(); // read it back from the box, not from memory
 
       expect(StorageService.getSoundEnabled(), isFalse);
       expect(StorageService.getMusicEnabled(), isFalse);
       expect(StorageService.getSoundVolume(), 0.4);
       expect(StorageService.getMusicVolume(), 0.2);
       expect(StorageService.getControlScheme(), ControlScheme.arrows);
-      expect(StorageService.hasSeenTutorial(), isTrue);
+      expect(StorageService.getMenuTourDone(), 7, reason: 'the tour is not shown twice on one phone');
       expect(StorageService.getUnlockAll(), isTrue, reason: 'a tester stays in Test Mode');
     });
 

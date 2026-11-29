@@ -49,8 +49,6 @@ Future<void> _pumpRouted(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetPhysicalSize);
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, __) => const CharacterSelectionScreen()),
-    GoRoute(
-        path: '/tutorial', builder: (_, __) => const Text('route:tutorial')),
     GoRoute(path: '/shop', builder: (_, __) => const Text('route:shop')),
   ]);
   await tester.pumpWidget(ProviderScope(
@@ -93,7 +91,7 @@ void main() {
 
   group('the how-to-play button', () {
     testWidgets(
-        'is a round gold ? with the word PAANO, in the same place, and opens the tutorial',
+        'is a round gold ? with the word PAANO, in the same place, and starts the tour again',
         (tester) async {
       await _pumpRouted(tester, const Size(732, 320));
       expect(find.text('?'), findsOneWidget);
@@ -107,9 +105,11 @@ void main() {
       expect(box.width, greaterThanOrEqualTo(48));
       expect(box.height, greaterThanOrEqualTo(48));
 
+      // HELP no longer opens another screen: it starts the tour again, here.
       await tester.tap(find.byKey(CharacterSelectionScreen.helpKey));
-      await tester.pumpAndSettle();
-      expect(find.text('route:tutorial'), findsOneWidget);
+      await tester.pump();
+      expect(find.byType(CharacterSelectionScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
