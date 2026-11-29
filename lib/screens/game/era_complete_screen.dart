@@ -15,6 +15,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/new_badge.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 /// The end of an era: the era's gold medal, "TAPOS!", the two scores (the average
 /// of the levels and the boss) and the learning gain between them as small round
@@ -232,7 +233,7 @@ class _EraCompleteScreenState extends ConsumerState<EraCompleteScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
-          'TAPOS!',
+          T('TAPOS!'),
           style: GoogleFonts.poppins(
             fontSize: 34,
             height: 1.1,
@@ -304,8 +305,8 @@ class _EraCompleteScreenState extends ConsumerState<EraCompleteScreen> {
           // Honest empty/error state instead of fake numbers.
           Text(
             hasError
-                ? 'Hindi ma-load ang scores mo ngayon.'
-                : 'Kulang pa ang data sa scores mo.',
+                ? T('Hindi ma-load ang scores mo ngayon.')
+                : T('Kulang pa ang data sa scores mo.'),
             key: EraCompleteScreen.noDataKey,
             style: GoogleFonts.poppins(fontSize: 12, color: Colors.white60),
           ),
@@ -313,7 +314,7 @@ class _EraCompleteScreenState extends ConsumerState<EraCompleteScreen> {
         const SizedBox(height: 16),
         GameButton(
           key: EraCompleteScreen.goKey,
-          label: 'SUSUNOD',
+          label: T('SUSUNOD'),
           fontSize: 13,
           width: 230,
           icon: Icons.arrow_forward_rounded,

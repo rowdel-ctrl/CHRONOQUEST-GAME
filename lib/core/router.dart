@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../services/guest_mode.dart';
 import '../services/storage_service.dart';
 import 'constants.dart';
+import '../screens/auth/language_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
@@ -33,11 +34,27 @@ import '../screens/profile/leaderboard_screen.dart';
 final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'root');
 
+/// Whether the student has picked a language. A storage that cannot be read (a test) counts as
+/// chosen, so nothing is sent to the language screen by mistake.
+bool _languageChosen() {
+  try {
+    return StorageService.hasLanguageChoice();
+  } catch (_) {
+    return true;
+  }
+}
+
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: DevFlags.skipAuth ? DevFlags.startRoute : '/login',
   redirect: (context, state) async {
     if (DevFlags.skipAuth) return null;
+
+    // The first launch asks for the language before anything else. Once chosen, the
+    // language screen is not shown again (Settings changes it).
+    if (!_languageChosen()) {
+      return state.matchedLocation == '/language' ? null : '/language';
+    }
 
     // A guest has no token but is signed in for as long as the game stays open.
     final isGuest = GuestMode.active;
@@ -63,6 +80,10 @@ final GoRouter appRouter = GoRouter(
     return null;
   },
   routes: [
+    GoRoute(
+      path: '/language',
+      builder: (context, state) => const LanguageScreen(),
+    ),
     GoRoute(
       path: '/login',
       // A message can come with it ("I don't have a code" on the move-up screen).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants.dart';
+import '../../core/app_language.dart';
 
 /// How an answer button should look once the player has answered.
 enum AnswerState { neutral, correct, wrong }
@@ -55,7 +56,7 @@ class AnswerFeedbackBadge extends StatelessWidget {
     final color = correct ? AppColors.success : AppColors.danger;
     return Semantics(
       liveRegion: true,
-      label: correct ? 'Tama ang sagot' : 'Mali ang sagot',
+      label: correct ? T('Tama ang sagot') : T('Mali ang sagot'),
       child: _PopIn(
         child: Container(
           // Kept no taller than the HAMON/timer chips (~28 px) so the
@@ -76,7 +77,7 @@ class AnswerFeedbackBadge extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                correct ? 'TAMA!' : 'MALI!',
+                correct ? T('TAMA!') : T('MALI!'),
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -106,7 +107,7 @@ class PickedTag extends StatelessWidget {
           border: Border.all(color: AppColors.accent, width: 1.5),
         ),
         child: Text(
-          'TAP ULIT',
+          T('TAP ULIT'),
           style: GoogleFonts.poppins(
             fontSize: 8,
             height: 1.2,

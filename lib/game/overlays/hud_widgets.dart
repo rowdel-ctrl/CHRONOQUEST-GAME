@@ -4,6 +4,7 @@ import '../../core/combat_constants.dart';
 import '../../core/constants.dart';
 import '../../widgets/gate_icon.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 
 /// A row of equal segments, the first [filled] of them lit. Used for both
 /// the health and Kaalaman bars so they read as one family.
@@ -52,7 +53,7 @@ class HudStatusBars extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: 'Buhay: $hearts / ${GameConstants.maxHearts}',
+          label: TF('Buhay: {hearts} / {max}', {'hearts': hearts, 'max': GameConstants.maxHearts}),
           child: Container(
             width: hpWidth,
             height: 26,
@@ -96,7 +97,7 @@ class HudStatusBars extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Semantics(
-          label: 'Kaalaman: ${game.kaalaman}',
+          label: TF('Kaalaman: {n}', {'n': game.kaalaman}),
           child: Container(
             width: hpWidth * 0.72,
             height: 10,
@@ -142,8 +143,7 @@ class HudProgressPill extends StatelessWidget {
 
     final allAnswered = game.canPassEndGate;
     return Semantics(
-      label: 'Mga artifact na nasagot: ${game.artifactsAnswered} ng '
-          '${game.artifactsTotal}',
+      label: TF('Mga artifact na nasagot: {a} ng {b}', {'a': game.artifactsAnswered, 'b': game.artifactsTotal}),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(

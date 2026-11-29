@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants.dart';
 import '../../widgets/game_ui.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 /// Pieces the sign-in and the change-password screens share, so both read as one
 /// game screen: the wordmark, a big answer box, the guide with a speech bubble,
@@ -120,7 +121,7 @@ class _AuthFieldState extends State<AuthField> {
     };
     final trailing = widget.password
         ? IconButton(
-            tooltip: _hidden ? 'Ipakita ang password' : 'Itago ang password',
+            tooltip: _hidden ? T('Ipakita ang password') : T('Itago ang password'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 40, height: 40),
             icon: Icon(_hidden ? Icons.visibility_off : Icons.visibility,

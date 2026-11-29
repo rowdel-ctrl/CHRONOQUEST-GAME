@@ -6,6 +6,7 @@ import '../../models/question.dart';
 import 'answer_feedback.dart';
 import 'question_layout.dart';
 import 'question_widgets.dart';
+import '../../core/app_language.dart';
 
 /// The quiz card: header chips, question text, 2×2 answer grid, and either the
 /// power-up buttons or, after a wrong answer, the explanation.
@@ -192,7 +193,7 @@ class QuestionCard extends StatelessWidget {
                 border: Border.all(color: AppColors.accent, width: 2),
               ),
               child: Text(
-                'HAMON',
+                T('HAMON'),
                 style: GoogleFonts.poppins(
                   fontSize: 9,
                   height: 1.4,

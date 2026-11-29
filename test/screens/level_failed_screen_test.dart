@@ -60,6 +60,13 @@ Future<void> _open(
       },
     ),
     GoRoute(
+      path: '/character-selection',
+      builder: (_, __) {
+        landedOn?.add('/character-selection');
+        return const Scaffold(body: Text('home stand-in'));
+      },
+    ),
+    GoRoute(
       path: '/shop',
       builder: (_, __) {
         landedOn?.add('/shop');
@@ -136,17 +143,30 @@ void main() {
   });
 
   group('with no hearts', () {
-    testWidgets('ULIT waits and a small clock says when the next heart comes', (tester) async {
-      await _open(tester, hearts: 0, countdown: const Duration(minutes: 12, seconds: 5));
+    testWidgets('there is no retry, the big button takes the student home, and a clock shows', (tester) async {
+      final landed = <String>[];
+      await _open(tester, hearts: 0, countdown: const Duration(minutes: 12, seconds: 5), landedOn: landed);
 
-      expect(_retry(tester).onPressed, isNull);
+      expect(find.byKey(LevelFailedScreen.retryKey), findsNothing);
+      expect(find.byKey(LevelFailedScreen.homeKey), findsOneWidget);
+      expect(find.text('PUNTA SA HOME'), findsOneWidget);
       expect(tester.widget<Text>(find.byKey(LevelFailedScreen.timerKey)).data, '12:05');
+
+      await tester.tap(find.byKey(LevelFailedScreen.homeKey));
+      await tester.pumpAndSettle();
+      expect(landed, ['/character-selection']);
+    });
+
+    testWidgets('the title says what happened, not "try again"', (tester) async {
+      await _open(tester, hearts: 0);
+      expect(find.text('WALA NANG PUSO'), findsOneWidget);
+      expect(find.text('SUBUKAN ULIT!'), findsNothing);
     });
 
     testWidgets('with no clock yet (offline) it says to go online', (tester) async {
       await _open(tester, hearts: 0, countdown: null);
 
-      expect(_retry(tester).onPressed, isNull);
+      expect(find.byKey(LevelFailedScreen.homeKey), findsOneWidget);
       expect(tester.widget<Text>(find.byKey(LevelFailedScreen.timerKey)).data, 'Mag-online');
     });
   });
@@ -184,7 +204,7 @@ void main() {
       await _open(tester, size: size, hearts: 0, countdown: const Duration(minutes: 29, seconds: 59));
 
       expect(tester.takeException(), isNull);
-      for (final key in [LevelFailedScreen.retryKey, LevelFailedScreen.shopKey, LevelFailedScreen.backKey]) {
+      for (final key in [LevelFailedScreen.homeKey, LevelFailedScreen.shopKey, LevelFailedScreen.backKey]) {
         await tester.ensureVisible(find.byKey(key));
         expect(find.byKey(key).hitTestable(), findsOneWidget, reason: '$key');
       }

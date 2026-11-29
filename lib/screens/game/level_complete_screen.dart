@@ -12,6 +12,7 @@ import '../../services/audio_service.dart';
 import '../../widgets/game_ui.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/new_badge.dart';
+import '../../core/app_language.dart';
 
 /// What the player actually scored on the attempt that just ended.
 ///
@@ -238,7 +239,7 @@ class _LevelCompleteScreenState extends ConsumerState<LevelCompleteScreen>
       crossAxisAlignment: align,
       children: [
         Text(
-          'LEVEL ${widget.level} TAPOS!',
+          TF('LEVEL {level} TAPOS!', {'level': widget.level}),
           key: LevelCompleteScreen.titleKey,
           style: GoogleFonts.poppins(
             fontSize: wide ? 28 : 24,
@@ -258,7 +259,7 @@ class _LevelCompleteScreenState extends ConsumerState<LevelCompleteScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'MGA ARTIFACT NA NAKUHA',
+                T('MGA ARTIFACT NA NAKUHA'),
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   letterSpacing: 0.6,
@@ -315,7 +316,7 @@ class _LevelCompleteScreenState extends ConsumerState<LevelCompleteScreen>
         const SizedBox(height: 14),
         GameButton(
           key: LevelCompleteScreen.goKey,
-          label: 'SUSUNOD',
+          label: T('SUSUNOD'),
           width: wide ? 300 : 220,
           onPressed: () => context.go('/level-select/${widget.eraId}'),
         ),
@@ -331,7 +332,7 @@ class _LevelCompleteScreenState extends ConsumerState<LevelCompleteScreen>
           const Icon(Icons.card_giftcard, color: AppColors.accent, size: 18),
           const SizedBox(width: 8),
           Text(
-            'Libre: ${widget.result.powerUps.map(powerUpTitle).join(', ')}',
+            TF('Libre: {list}', {'list': widget.result.powerUps.map(powerUpTitle).join(', ')}),
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -519,9 +520,9 @@ class _LevelCompleteScreenState extends ConsumerState<LevelCompleteScreen>
   String _getPowerupName(int level) {
     switch (level) {
       case 3:
-        return 'Nakakuha ng 50/50!';
+        return T('Nakakuha ng 50/50!');
       case 7:
-        return 'Nakakuha ng Shield!';
+        return T('Nakakuha ng Shield!');
       default:
         return '';
     }
@@ -562,7 +563,7 @@ class _ArtifactTile extends StatelessWidget {
     final edge = lit ? AppColors.primaryDark : const Color(0xFF1B1230);
     return Semantics(
       label:
-          lit ? 'Artifact $number, nakuha' : 'Artifact $number, hindi nakuha',
+          lit ? TF('Artifact {number}, nakuha', {'number': number}) : TF('Artifact {number}, hindi nakuha', {'number': number}),
       excludeSemantics: true,
       child: Container(
         width: size,

@@ -44,7 +44,63 @@ String? nameProblem(String tidy, NameBox box) {
   if (tidy.length > maxNameLength) {
     return 'Masyadong mahaba. Hanggang $maxNameLength lang.';
   }
+  if (_looksTyped(tidy)) return _notARealName;
   return null;
+}
+
+const _notARealName = 'Parang hindi totoong pangalan. I-type ang tunay mong pangalan.';
+
+/// Vowels, with the accented ones. ñ is not one.
+const _vowels = 'aeiouyáàâäãéèêëíìîïóòôöõúùûü';
+
+/// The rows of the keyboard. Four keys in a row (asdf, qwer, zxcv) in either direction is
+/// mashing, not a name. Three is not enough: "ert" is in Albert and Gertrude.
+const _keyRows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+/// Words that are real without a vowel (Jr., Sr., and the surname Ng).
+const _vowelless = {'jr', 'sr', 'ng'};
+
+/// True when the letters look typed at random rather than like a name: a word with no vowel,
+/// three of one letter in a row, five consonants in a row, or four keys in a row.
+bool _looksTyped(String tidy) {
+  final reversedRows = [for (final row in _keyRows) row.split('').reversed.join()];
+  for (final word in tidy.toLowerCase().split(RegExp(r"[ .'’-]+"))) {
+    if (word.isEmpty) continue;
+    // A single letter is an initial ("J. Dela Cruz"), which is fine.
+    if (word.length > 1 && !_vowelless.contains(word) && !_hasVowel(word)) return true;
+    if (_tripled(word) || _consonantRun(word) >= 5) return true;
+    for (var i = 0; i + 4 <= word.length; i++) {
+      final four = word.substring(i, i + 4);
+      for (var r = 0; r < _keyRows.length; r++) {
+        if (_keyRows[r].contains(four) || reversedRows[r].contains(four)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool _hasVowel(String word) => word.runes.any((r) => _vowels.contains(String.fromCharCode(r)));
+
+bool _tripled(String word) {
+  for (var i = 0; i + 3 <= word.length; i++) {
+    if (word[i] == word[i + 1] && word[i] == word[i + 2]) return true;
+  }
+  return false;
+}
+
+/// The most consonant letters in a row. Marks (an accent on its own) do not break a run.
+int _consonantRun(String word) {
+  var run = 0;
+  var most = 0;
+  for (final ch in word.split('')) {
+    if (_letter.hasMatch(ch) && !_vowels.contains(ch)) {
+      run++;
+      if (run > most) most = run;
+    } else if (_vowels.contains(ch)) {
+      run = 0;
+    }
+  }
+  return most;
 }
 
 /// The last name cannot be the first name again ("Juan Juan").

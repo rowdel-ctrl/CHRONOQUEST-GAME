@@ -6,6 +6,7 @@ import '../../core/bonus_constants.dart';
 import '../../widgets/pixel_icon.dart';
 import '../bonus/bonus_game.dart';
 import 'bonus_hud.dart';
+import '../../core/app_language.dart';
 
 /// The tally after the 20 seconds: "Tapos na ang oras!", the coins grabbed, the
 /// coins knocked loose, and "Bonus +N coins" counting up. When it is done (or the
@@ -109,7 +110,7 @@ class _BonusTallyWidgetState extends State<BonusTallyWidget>
                         child: Transform.scale(
                           scale: pop.toDouble(),
                           child: Text(
-                            'Tapos na ang oras!',
+                            T('Tapos na ang oras!'),
                             style: bonusText(34,
                                     color: BonusColors.coin,
                                     weight: FontWeight.w900,
@@ -185,12 +186,12 @@ class _Panel extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _row('Nakuhang coins', '${game.grabbed}', BonusColors.coin),
-          _row('Natanggal ng kalaban', '-${game.knockedLoose}',
+          _row(T('Nakuhang coins'), '${game.grabbed}', BonusColors.coin),
+          _row(T('Natanggal ng kalaban'), '-${game.knockedLoose}',
               BonusColors.loose),
           const Divider(color: Color(0x66FFE9A0), height: 12, thickness: 2),
           Text(
-            'Bonus +$shown coins',
+            TF('Bonus +{shown} coins', {'shown': shown}),
             key: BonusTallyWidget.totalKey,
             style: bonusText(28, color: BonusColors.coin, weight: FontWeight.w900)
                 .copyWith(shadows: const [
@@ -205,7 +206,7 @@ class _Panel extends StatelessWidget {
               children: [
                 const PixelIcon(PixelGlyph.coin, size: 18, color: BonusColors.coin),
                 const SizedBox(width: 6),
-                Text('Nadagdag sa wallet',
+                Text(T('Nadagdag sa wallet'),
                     style: bonusText(14,
                         color: const Color(0xFFBFE9FF),
                         weight: FontWeight.w600)),

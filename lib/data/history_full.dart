@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+import '../core/app_language.dart';
 
 /// One chapter of an era's full background: a week (or a few weeks) of the lesson.
 ///
@@ -26,7 +27,7 @@ class FullChapter {
   });
 
   /// "LINGGO 3" or "LINGGO 3-5".
-  String get label => 'LINGGO $weeks';
+  String get label => TF('LINGGO {weeks}', {'weeks': weeks});
 
   factory FullChapter.fromJson(Map<String, dynamic> j) => FullChapter(
         weeks: j['weeks'] as String,

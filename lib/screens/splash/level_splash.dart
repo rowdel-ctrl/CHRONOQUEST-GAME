@@ -8,6 +8,7 @@ import '../../widgets/forest_backdrop.dart';
 import '../../widgets/hero_art.dart';
 import '../../widgets/loading_line.dart';
 import '../../widgets/scene_clock.dart';
+import '../../core/app_language.dart';
 
 /// What covers a level while it opens: the era, the level (or BOSS), the student's
 /// own hero walking through that era's forest, a fact about the era (or the boss's
@@ -128,7 +129,7 @@ class LevelSplash extends StatelessWidget {
                             left: 50,
                             right: 50,
                             child: _FactPill(
-                              lead: boss ? '$bossName:' : 'Alam mo ba?',
+                              lead: boss ? '$bossName:' : T('Alam mo ba?'),
                               text: boss
                                   ? '“${era.bossDialogue}”'
                                   : factFor(eraId, level),
@@ -204,7 +205,7 @@ class _LevelBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          boss ? 'LEVEL $level' : 'LEVEL',
+          boss ? 'LEVEL $level' : T('LEVEL'),
           style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -217,7 +218,7 @@ class _LevelBlock extends StatelessWidget {
           ),
         ),
         Text(
-          boss ? 'BOSS' : '$level',
+          boss ? T('BOSS') : '$level',
           style: GoogleFonts.poppins(
             fontSize: boss ? 58 : 92,
             fontWeight: FontWeight.w900,

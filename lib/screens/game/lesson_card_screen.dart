@@ -15,6 +15,7 @@ import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
 import 'background_history_screen.dart' show eraColorFor;
 import 'full_story_screen.dart' show FullStoryScreen;
+import '../../core/app_language.dart';
 
 /// The lesson card: the lesson of one level, read before the level starts.
 ///
@@ -217,10 +218,10 @@ class _LessonCardScreenState extends State<LessonCardScreen>
   void _back() => context.go('/level-select/${widget.eraId}');
 
   String get _note {
-    if (_ready) return 'Handa ka na!';
-    if (!_timeUp && _atEnd) return 'Hintayin ang oras';
-    if (_timeUp && !_atEnd) return 'Ibaba pa hanggang dulo';
-    return 'Basahin muna ang aralin';
+    if (_ready) return T('Handa ka na!');
+    if (!_timeUp && _atEnd) return T('Hintayin ang oras');
+    if (_timeUp && !_atEnd) return T('Ibaba pa hanggang dulo');
+    return T('Basahin muna ang aralin');
   }
 
   @override
@@ -248,13 +249,13 @@ class _LessonCardScreenState extends State<LessonCardScreen>
           _TextChip(
               key: LessonCardScreen.smallerKey,
               text: 'A-',
-              tooltip: 'Paliitin ang letra',
+              tooltip: T('Paliitin ang letra'),
               onTap: _size > 0 ? () => _bigger(-1) : null),
           const SizedBox(width: 8),
           _TextChip(
               key: LessonCardScreen.largerKey,
               text: 'A+',
-              tooltip: 'Palakihin ang letra',
+              tooltip: T('Palakihin ang letra'),
               onTap: _size < FullStoryScreen.sizes.length - 1
                   ? () => _bigger(1)
                   : null),
@@ -315,11 +316,11 @@ class _LessonCardScreenState extends State<LessonCardScreen>
                               const SizedBox(height: 12),
                               meter,
                               const SizedBox(height: 12),
-                              Text('LAKI NG LETRA', style: label),
+                              Text(T('LAKI NG LETRA'), style: label),
                               const SizedBox(height: 6),
                               Center(child: sizes),
                               const SizedBox(height: 14),
-                              start('SIMULAN!'),
+                              start(T('SIMULAN!')),
                             ],
                           ),
                         ),
@@ -346,7 +347,7 @@ class _LessonCardScreenState extends State<LessonCardScreen>
                   const SizedBox(height: 10),
                   Expanded(child: panel),
                   const SizedBox(height: 10),
-                  start('SIMULAN ANG LEVEL'),
+                  start(T('SIMULAN ANG LEVEL')),
                 ],
               ),
             );
@@ -387,7 +388,7 @@ class _LessonCardScreenState extends State<LessonCardScreen>
                           MenuChip(
                             key: LessonCardScreen.backKey,
                             icon: PixelGlyph.back,
-                            tooltip: 'Bumalik',
+                            tooltip: T('Bumalik'),
                             onTap: _back,
                           ),
                           Expanded(
@@ -511,7 +512,7 @@ class _LessonPanel extends StatelessWidget {
               ],
               if (chapter.terms.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                _tag('MAHAHALAGANG SALITA'),
+                _tag(T('MAHAHALAGANG SALITA')),
                 const SizedBox(height: 8),
                 for (final t in chapter.terms)
                   Container(
@@ -560,7 +561,7 @@ class _LessonPanel extends StatelessWidget {
                   ],
                 ),
                 child: Text(
-                  ready ? 'NABASA NA ✓' : 'DULO NG KWENTO',
+                  ready ? T('NABASA NA ✓') : T('DULO NG KWENTO'),
                   style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -618,10 +619,10 @@ class _Timer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('ORAS NG PAGBASA', style: _labelStyle),
+        Text(T('ORAS NG PAGBASA'), style: _labelStyle),
         const SizedBox(height: 2),
         Text(
-          done ? 'TAPOS NA' : mmss,
+          done ? T('TAPOS NA') : mmss,
           style: GoogleFonts.poppins(
             fontSize: done ? 15 : 20,
             fontWeight: FontWeight.w700,
@@ -649,7 +650,7 @@ class _Meter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          ready ? 'NABASA NA ✓' : 'NABASA ${(progress * 100).round()}%',
+          ready ? T('NABASA NA ✓') : TF('NABASA {pct}%', {'pct': (progress * 100).round()}),
           style: _labelStyle.copyWith(
               color: ready ? const Color(0xFF8BE287) : AppColors.accent),
         ),

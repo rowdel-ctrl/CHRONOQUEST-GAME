@@ -18,6 +18,7 @@ import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
 import 'level_node.dart';
 import 'level_path.dart';
+import '../../core/app_language.dart';
 
 String _formatCountdown(Duration d) {
   final minutes = d.inMinutes;
@@ -106,7 +107,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
           side: BorderSide(color: AppColors.primaryDark, width: 3),
         ),
         title: Text(
-          'Wala nang Puso',
+          T('Wala nang Puso'),
           style: GoogleFonts.poppins(
             fontSize: 13,
             height: 1.4,
@@ -115,10 +116,8 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
         ),
         content: Text(
           timeUntilNext != null
-              ? 'Maghintay ng ${_formatCountdown(timeUntilNext)} para sa '
-                  'susunod na puso, o bumalik mamaya.'
-              : 'Maghintay ng kaunti para sa susunod na puso, o bumalik '
-                  'mamaya.',
+              ? TF('Maghintay ng {time} para sa susunod na puso, o bumalik mamaya.', {'time': _formatCountdown(timeUntilNext)})
+              : T('Maghintay ng kaunti para sa susunod na puso, o bumalik mamaya.'),
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: AppColors.textSecondary,
@@ -128,7 +127,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
-              'Sige',
+              T('Sige'),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.bold,
                 color: AppColors.textSecondary,
@@ -187,7 +186,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
                     children: [
                       MenuChip(
                         icon: PixelGlyph.back,
-                        tooltip: 'Bumalik',
+                        tooltip: T('Bumalik'),
                         onTap: () => context.go('/era-selection'),
                       ),
                       Expanded(

@@ -18,6 +18,7 @@ import '../../widgets/pixel_icon.dart';
 import '../home/character_selection_screen.dart';
 import '../home/era_selection_screen.dart';
 import 'codex_screen.dart';
+import '../../core/app_language.dart';
 
 /// The student's own page: their hero standing idle in a warm light, their name,
 /// the two totals (points and coins) as round chips, a number, a thin bar and
@@ -632,12 +633,12 @@ class _BadgesTile extends ConsumerWidget {
       key: ProfileScreen.badgesKey,
       icon:
           const PixelIcon(PixelGlyph.trophy, size: 26, color: AppColors.accent),
-      label: 'MGA BADGE',
-      subtitle: '${badges.earnedCount} ng ${allBadgeSteps.length} badge',
-      tag: badges.unseenCount > 0 ? 'BAGO ${badges.unseenCount}' : null,
+      label: T('MGA BADGE'),
+      subtitle: TF('{n} ng {total} badge', {'n': badges.earnedCount, 'total': allBadgeSteps.length}),
+      tag: badges.unseenCount > 0 ? TF('BAGO {n}', {'n': badges.unseenCount}) : null,
       tagKey: ProfileScreen.badgesNewKey,
       semantics: badges.unseenCount > 0
-          ? 'Buksan ang mga badge, ${badges.unseenCount} bago'
+          ? TF('Buksan ang mga badge, {n} bago', {'n': badges.unseenCount})
           : 'Buksan ang mga badge',
       onTap: () => context.push('/badges'),
     );
@@ -653,8 +654,8 @@ class _ShopTile extends StatelessWidget {
     return _Tile(
       key: ProfileScreen.shopKey,
       icon: const PixelIcon(PixelGlyph.cart, size: 26, color: AppColors.accent),
-      label: 'TINDAHAN',
-      semantics: 'Buksan ang Tindahan',
+      label: T('TINDAHAN'),
+      semantics: T('Buksan ang Tindahan'),
       onTap: () => context.push('/shop'),
     );
   }
@@ -671,10 +672,10 @@ class _Kodeks extends StatelessWidget {
       key: ProfileScreen.codexKey,
       icon: Image.asset('assets/collectibles/artifact_1.png',
           width: 26, height: 26, filterQuality: FilterQuality.none),
-      label: 'KODEKS',
+      label: T('KODEKS'),
       // Of the 60 artifacts (ten in each era): the pictures claimed so far.
-      subtitle: '${codexClaimedTotal()} ng 60 artifact',
-      semantics: 'Buksan ang Codex',
+      subtitle: TF('{n} ng 60 artifact', {'n': codexClaimedTotal()}),
+      semantics: T('Buksan ang Codex'),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const CodexScreen()),
       ),

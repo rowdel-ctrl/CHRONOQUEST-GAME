@@ -11,6 +11,7 @@ import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
 import 'background_history_screen.dart' show eraColorFor;
+import '../../core/app_language.dart';
 
 /// The full background of an era, one chapter (a week or a few weeks of the lesson) at a
 /// time. It opens from the "BASAHIN ANG BUONG KWENTO" button on a story card of
@@ -188,7 +189,7 @@ class _FullStoryScreenState extends State<FullStoryScreen> {
     } else if (list.isEmpty) {
       body = Center(
         child: Text(
-          'Wala pang buong kwento para sa panahong ito.',
+          T('Wala pang buong kwento para sa panahong ito.'),
           style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -272,7 +273,7 @@ class _FullStoryScreenState extends State<FullStoryScreen> {
                         MenuChip(
                           key: FullStoryScreen.backKey,
                           icon: PixelGlyph.back,
-                          tooltip: 'Bumalik',
+                          tooltip: T('Bumalik'),
                           onTap: _back,
                         ),
                         Expanded(
@@ -402,7 +403,7 @@ class _ChapterPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                   ),
                   child: Text(
-                    'MAHAHALAGANG SALITA',
+                    T('MAHAHALAGANG SALITA'),
                     style: GoogleFonts.poppins(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -460,7 +461,7 @@ class _ChapterPanel extends StatelessWidget {
                   ],
                 ),
                 child: Text(
-                  read ? 'NABASA NA ✓' : 'DULO NG KWENTO',
+                  read ? T('NABASA NA ✓') : T('DULO NG KWENTO'),
                   style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -520,15 +521,15 @@ class _Controls extends StatelessWidget {
         _RoundButton(
             key: FullStoryScreen.prevKey,
             glyph: '‹',
-            tooltip: 'Nakaraang kabanata',
+            tooltip: T('Nakaraang kabanata'),
             onTap: onPrev),
         const SizedBox(width: 8),
-        Text('${index + 1} NG $count', style: label),
+        Text(TF('{n} NG {count}', {'n': index + 1, 'count': count}), style: label),
         const SizedBox(width: 8),
         _RoundButton(
             key: FullStoryScreen.nextKey,
             glyph: '›',
-            tooltip: 'Susunod na kabanata',
+            tooltip: T('Susunod na kabanata'),
             onTap: onNext),
       ],
     );
@@ -537,7 +538,7 @@ class _Controls extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(read ? 'NABASA NA ✓' : 'NABASA ${(progress * 100).round()}%',
+        Text(read ? T('NABASA NA ✓') : TF('NABASA {pct}%', {'pct': (progress * 100).round()}),
             style: label.copyWith(
                 color: read ? const Color(0xFF8BE287) : AppColors.accent)),
         const SizedBox(height: 4),
@@ -568,13 +569,13 @@ class _Controls extends StatelessWidget {
         _TextChip(
             key: FullStoryScreen.smallerKey,
             text: 'A-',
-            tooltip: 'Paliitin ang letra',
+            tooltip: T('Paliitin ang letra'),
             onTap: canSmaller ? onSmaller : null),
         const SizedBox(width: 8),
         _TextChip(
             key: FullStoryScreen.largerKey,
             text: 'A+',
-            tooltip: 'Palakihin ang letra',
+            tooltip: T('Palakihin ang letra'),
             onTap: canLarger ? onLarger : null),
       ],
     );
@@ -594,13 +595,13 @@ class _Controls extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('KABANATA', style: label),
+          Text(T('KABANATA'), style: label),
           const SizedBox(height: 6),
           Center(child: stepper),
           const SizedBox(height: 16),
           meter,
           const SizedBox(height: 16),
-          Text('LAKI NG LETRA', style: label),
+          Text(T('LAKI NG LETRA'), style: label),
           const SizedBox(height: 6),
           Center(child: sizes),
         ],

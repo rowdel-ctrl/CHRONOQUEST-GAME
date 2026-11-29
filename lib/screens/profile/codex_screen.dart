@@ -9,6 +9,7 @@ import '../../models/codex_entry.dart';
 import '../../services/storage_service.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_top_bar.dart';
+import '../../core/app_language.dart';
 
 /// The claimed entries of an era grouped by artifact picture (1..10), newest
 /// first inside each. A picture is "claimed" once any question that gave it was
@@ -60,8 +61,7 @@ class CodexScreen extends StatefulWidget {
   static Key slotKey(int n) => ValueKey('codex_slot_$n');
 
   /// Said for an artifact still to find.
-  static const String unclaimedText =
-      'Sagutin nang tama ang tanong ng artifact na ito sa isang level para makuha ito.';
+  static String get unclaimedText => T('Sagutin nang tama ang tanong ng artifact na ito sa isang level para makuha ito.');
 
   @override
   State<CodexScreen> createState() => _CodexScreenState();
@@ -115,7 +115,7 @@ class _CodexScreenState extends State<CodexScreen> {
             child: Column(
               children: [
                 MenuTopBar(
-                  title: 'KODEKS',
+                  title: T('KODEKS'),
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [_TotalPill(total: _total)],
                 ),
@@ -229,7 +229,7 @@ class _CodexScreenState extends State<CodexScreen> {
       ] else ...[
         if (_total == 0) ...[
           Text(
-            'Wala ka pang nakukuhang artifact.',
+            T('Wala ka pang nakukuhang artifact.'),
             style: GoogleFonts.poppins(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -294,7 +294,7 @@ class _CodexScreenState extends State<CodexScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Artifact $_slot',
+                      TF('Artifact {n}', {'n': _slot}),
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -397,7 +397,7 @@ class _TotalPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$total ng 60 artifact ang nakuha',
+      label: TF('{total} ng 60 artifact ang nakuha', {'total': total}),
       child: Container(
         key: CodexScreen.totalKey,
         height: 30,
@@ -457,7 +457,7 @@ class _EraTab extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$eraName, $claimed ng 10 artifact',
+      label: TF('{eraName}, {claimed} ng 10 artifact', {'eraName': eraName, 'claimed': claimed}),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -560,9 +560,7 @@ class _SlotTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: claimed
-          ? 'Artifact $number, nakuha'
-          : 'Artifact $number, hindi pa nakuha',
+      label: claimed ? TF('Artifact {number}, nakuha', {'number': number}) : TF('Artifact {number}, hindi pa nakuha', {'number': number}),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -626,7 +624,7 @@ class _EntryPager extends StatelessWidget {
     Widget arrow(Key key, IconData icon, int to, bool enabled) => Semantics(
           button: true,
           enabled: enabled,
-          label: to < index ? 'Nakaraang sagot' : 'Susunod na sagot',
+          label: to < index ? T('Nakaraang sagot') : T('Susunod na sagot'),
           child: GestureDetector(
             key: key,
             behavior: HitTestBehavior.opaque,

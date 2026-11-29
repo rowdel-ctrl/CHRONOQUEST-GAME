@@ -284,6 +284,23 @@ class StorageService {
     return allEras.fold(0, (sum, era) => sum + getCodexEntries(era.id).length);
   }
 
+  // ─── LANGUAGE ─────────────────────────────────────────────────────────────
+  // "tl" or "en". Kept per phone across logout, like the sound. Missing until the student
+  // chooses on the first launch.
+  static const _languageKey = 'app_language';
+
+  static bool hasLanguageChoice() => appBox.get(_languageKey) is String;
+
+  /// The saved code: "en" for English, anything else (or nothing saved) is Tagalog.
+  static String getLanguage() {
+    final v = appBox.get(_languageKey);
+    return v is String ? v : 'tl';
+  }
+
+  static Future<void> setLanguage(String code) async {
+    await appBox.put(_languageKey, code);
+  }
+
   // ─── TUTORIAL ─────────────────────────────────────────────────────────────
   static const _tutorialSeenKey = 'has_seen_tutorial';
 
@@ -501,6 +518,7 @@ class StorageService {
     _tutorialSeenKey,
     _unlockAllKey,
     _updateDismissedKey,
+    _languageKey,
   };
 
   static Future<void> clearAll() async {

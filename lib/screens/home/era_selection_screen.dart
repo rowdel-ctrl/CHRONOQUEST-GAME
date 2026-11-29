@@ -21,6 +21,7 @@ import '../../widgets/menu_top_bar.dart';
 import '../../widgets/new_badge.dart';
 import '../../widgets/pixel_icon.dart';
 import '../../widgets/update_card.dart';
+import '../../core/app_language.dart';
 
 /// The picture of each era's cards: one of its enemies, standing in the colour.
 String eraSprite(String eraId) {
@@ -293,7 +294,7 @@ class _EraSelectionScreenState extends ConsumerState<EraSelectionScreen> with Ti
                     // Header: the menu's shared top bar. Settings is the right-most
                     // chip and Profile sits just left of it.
                     MenuTopBar(
-                      title: 'PANAHON',
+                      title: T('PANAHON'),
                       onBack: () => _open != null ? _closeBook() : context.go('/character-selection'),
                       actions: [
                         // After "Later" on the new-version card, until it is installed.
@@ -302,7 +303,7 @@ class _EraSelectionScreenState extends ConsumerState<EraSelectionScreen> with Ti
                         if (isGuest) const GuestTag(),
                         MenuChip(
                           icon: PixelGlyph.cart,
-                          tooltip: 'Tindahan',
+                          tooltip: T('Tindahan'),
                           onTap: () => context.push('/shop'),
                         ),
                         if (!isGuest)
@@ -672,7 +673,7 @@ class _UnlockBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'BAGONG PANAHON!',
+                  T('BAGONG PANAHON!'),
                   style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 1, color: AppColors.primaryDark),
                 ),
                 Text(
@@ -698,7 +699,7 @@ class _Arrow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: forward ? 'Susunod na panahon' : 'Nakaraang panahon',
+      label: forward ? T('Susunod na panahon') : T('Nakaraang panahon'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -756,7 +757,7 @@ class _Dots extends StatelessWidget {
             Semantics(
               button: true,
               selected: i == focus,
-              label: 'Panahon ${i + 1} ng ${eras.length}',
+              label: TF('Panahon {n} ng {total}', {'n': i + 1, 'total': eras.length}),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(i),

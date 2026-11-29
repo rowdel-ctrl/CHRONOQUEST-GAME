@@ -6,6 +6,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
 import 'settings_header.dart';
+import '../../core/app_language.dart';
 
 /// Tunog: music and sound effects side by side (one above the other on a narrow
 /// phone). Each has one big ON/OFF button, a meter of ten chunky blocks between a
@@ -47,8 +48,8 @@ class _SoundScreenState extends State<SoundScreen> {
   Widget build(BuildContext context) {
     final music = _VolumePanel(
       icon: PixelGlyph.note,
-      title: 'MUSIKA',
-      note: 'Tugtog habang naglalaro',
+      title: T('MUSIKA'),
+      note: T('Tugtog habang naglalaro'),
       on: _audio.musicEnabled,
       volume: _audio.musicVolume,
       switchKey: SoundScreen.musicSwitchKey,
@@ -62,7 +63,7 @@ class _SoundScreenState extends State<SoundScreen> {
     final sfx = _VolumePanel(
       icon: PixelGlyph.speaker,
       title: 'SOUND EFFECTS',
-      note: 'Talon, barya at atake',
+      note: T('Talon, barya at atake'),
       on: _audio.soundEnabled,
       volume: _audio.sfxVolume,
       switchKey: SoundScreen.sfxSwitchKey,
@@ -83,7 +84,7 @@ class _SoundScreenState extends State<SoundScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const SettingsHeader(title: 'TUNOG'),
+              SettingsHeader(title: T('TUNOG')),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
@@ -110,7 +111,7 @@ class _SoundScreenState extends State<SoundScreen> {
                           ],
                           const SizedBox(height: 14),
                           Text(
-                            'Saved na sa device na ito.',
+                            T('Saved na sa device na ito.'),
                             style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: const Color(0xFFC9BEDB),
@@ -265,7 +266,7 @@ class _VolumePanel extends StatelessWidget {
                     width: 44,
                     height: 44,
                     color: AppColors.primary,
-                    semanticsLabel: 'Hinaan ang $title',
+                    semanticsLabel: TF('Hinaan ang {title}', {'title': title}),
                     onTap: () => _step(-1),
                     child: const _Sign(plus: false),
                   ),
@@ -285,7 +286,7 @@ class _VolumePanel extends StatelessWidget {
                     width: 44,
                     height: 44,
                     color: AppColors.primary,
-                    semanticsLabel: 'Lakasan ang $title',
+                    semanticsLabel: TF('Lakasan ang {title}', {'title': title}),
                     onTap: () => _step(1),
                     child: const _Sign(plus: true),
                   ),
@@ -299,7 +300,7 @@ class _VolumePanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Semantics(
-                  label: '$title, $percent porsyento',
+                  label: TF('{title}, {percent} porsyento', {'title': title, 'percent': percent}),
                   child: ExcludeSemantics(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -334,12 +335,12 @@ class _VolumePanel extends StatelessWidget {
                   key: previewKey,
                   height: 40,
                   color: on ? AppColors.accent : _off,
-                  semanticsLabel: 'Pakinggan ang $title',
+                  semanticsLabel: TF('Pakinggan ang {title}', {'title': title}),
                   onTap: on ? onPreview : null,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
-                      'PAKINGGAN',
+                      T('PAKINGGAN'),
                       maxLines: 1,
                       style: GoogleFonts.poppins(
                         fontSize: 12,

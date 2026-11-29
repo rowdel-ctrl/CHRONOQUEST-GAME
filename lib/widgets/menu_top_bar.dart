@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/constants.dart';
 import 'menu_chip.dart';
 import 'pixel_icon.dart';
+import '../core/app_language.dart';
 
 /// The top bar the menu screens share: a back chip on the left, the title in
 /// gold, and [actions] on the right. By rule Settings is the right-most action
@@ -13,14 +14,15 @@ class MenuTopBar extends StatelessWidget {
   /// Null on a screen with nowhere to go back to; the space is kept so the
   /// title does not shift.
   final VoidCallback? onBack;
-  final String backTooltip;
+  /// The Tagalog text (or null for the default "Bumalik"), shown in the language the student chose.
+  final String? backTooltip;
   final List<Widget> actions;
 
   const MenuTopBar({
     super.key,
     required this.title,
     this.onBack,
-    this.backTooltip = 'Bumalik',
+    this.backTooltip,
     this.actions = const [],
   });
 
@@ -33,7 +35,7 @@ class MenuTopBar extends StatelessWidget {
           if (onBack != null)
             MenuChip(
               icon: PixelGlyph.back,
-              tooltip: backTooltip,
+              tooltip: T(backTooltip ?? 'Bumalik'),
               onTap: onBack,
             )
           else

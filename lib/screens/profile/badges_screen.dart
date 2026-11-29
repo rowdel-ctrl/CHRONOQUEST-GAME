@@ -14,6 +14,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_top_bar.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 /// The shelf (MGA BADGE): every badge in three rows of tiles, the earned ones in
 /// colour and the rest dark with how far they are. A tile opens what the badge needs.
@@ -109,7 +110,7 @@ class _BadgesScreenState extends ConsumerState<BadgesScreen> {
             child: Column(
               children: [
                 MenuTopBar(
-                  title: 'MGA BADGE',
+                  title: T('MGA BADGE'),
                   onBack: _back,
                   actions: [_CountPill(earned: state.earnedCount)],
                 ),
@@ -122,11 +123,11 @@ class _BadgesScreenState extends ConsumerState<BadgesScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            group('HUSAY', BadgeGroup.husay),
+                            group(T('HUSAY'), BadgeGroup.husay),
                             const SizedBox(height: 16),
-                            group('PAGLALAKBAY', BadgeGroup.paglalakbay),
+                            group(T('PAGLALAKBAY'), BadgeGroup.paglalakbay),
                             const SizedBox(height: 16),
-                            group('KODEKS AT SIPAG', BadgeGroup.kodeks),
+                            group(T('KODEKS AT SIPAG'), BadgeGroup.kodeks),
                           ],
                         ),
                       ),
@@ -146,10 +147,10 @@ class _BadgesScreenState extends ConsumerState<BadgesScreen> {
 String badgeSubtitle(BadgeFamily f, BadgeFacts facts, int codex) {
   final got = BadgeRules.progress(f, facts, codexTotal: codex);
   final held = f.steps.where((s) => facts.earned.containsKey(s.id)).length;
-  if (f.id.startsWith('era:')) return held > 0 ? 'Natalo si Boss' : 'Boss';
-  if (f.id == 'firstbuy') return held > 0 ? 'Nakuha na' : 'Tindahan';
-  if (f.id == 'bossclean') return held > 0 ? 'Nakuha na' : 'Boss';
-  final unit = f.id == 'collector' || f.unit.isEmpty ? '' : ' ${f.unit}';
+  if (f.id.startsWith('era:')) return held > 0 ? T('Natalo si Boss') : 'Boss';
+  if (f.id == 'firstbuy') return held > 0 ? T('Nakuha na') : 'Tindahan';
+  if (f.id == 'bossclean') return held > 0 ? T('Nakuha na') : 'Boss';
+  final unit = f.id == 'collector' || f.unit.isEmpty ? '' : ' ${f.displayUnit}';
   if (held == f.steps.length) return '$got$unit';
   final next = f.steps.firstWhere((s) => !facts.earned.containsKey(s.id));
   return '${got.clamp(0, next.need)}/${next.need}$unit';
@@ -222,7 +223,7 @@ class _Tile extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${family.shelfName}, $sub, ${locked ? 'hindi pa nakukuha' : 'nakuha na'}',
+          '${family.displayShelfName}, $sub, ${locked ? T('Hindi pa nakukuha') : T('Nakuha na')}',
       excludeSemantics: true,
       child: GestureDetector(
         key: BadgesScreen.tileKey(family.id),
@@ -245,7 +246,7 @@ class _Tile extends StatelessWidget {
                     height: 28,
                     child: Center(
                       child: Text(
-                        family.shelfName,
+                        family.displayShelfName,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -287,7 +288,7 @@ class _Tile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(3),
                     ),
                     child: Text(
-                      'BAGO',
+                      T('BAGO'),
                       style: GoogleFonts.poppins(
                         fontSize: 8.5,
                         height: 1.3,
@@ -364,7 +365,7 @@ class BadgeDetail extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            family.name,
+                            family.displayName,
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               height: 1.15,
@@ -374,7 +375,7 @@ class BadgeDetail extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            family.rule,
+                            family.displayRule,
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               height: 1.3,
@@ -401,7 +402,7 @@ class BadgeDetail extends StatelessWidget {
                 Center(
                   child: GameButton(
                     key: BadgesScreen.closeKey,
-                    label: 'ISARA',
+                    label: T('ISARA'),
                     width: 170,
                     minHeight: 44,
                     onPressed: () => Navigator.of(context).pop(),
@@ -435,10 +436,10 @@ class _StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metal = metalName(step.metal);
-    final unit = family.unit.isEmpty ? '' : ' ${family.unit}';
+    final unit = family.unit.isEmpty ? '' : ' ${family.displayUnit}';
     final label = family.tiered
         ? '$metal · ${step.need}$unit'
-        : (held ? 'Nakuha na' : 'Hindi pa nakukuha');
+        : (held ? T('Nakuha na') : T('Hindi pa nakukuha'));
     final small = GoogleFonts.poppins(
       fontSize: 11,
       fontWeight: FontWeight.bold,

@@ -8,6 +8,7 @@ import 'services/api_service.dart';
 import 'services/question_sync.dart';
 import 'data/question_bank.dart';
 import 'app.dart';
+import 'core/app_language.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,9 @@ Future<void> _load(BootProgress progress) async {
   progress.value.value = 0.3;
   progress.hero.value = StorageService.getCharacter();
   AudioService().loadSaved();
+  // The language the student chose on the first launch (Tagalog until then).
+  AppLanguage.current =
+      StorageService.getLanguage() == 'en' ? AppLang.en : AppLang.tl;
 
   // Load quiz questions from assets/data/*.json before any screen can ask
   // QuestionBank for questions. This replaced a ~5,300-line hardcoded Dart

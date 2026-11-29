@@ -9,6 +9,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
 import 'auth_widgets.dart';
+import '../../core/app_language.dart';
 
 /// What this screen needs from the sign-in screen: the class code and username
 /// the student already typed.
@@ -88,11 +89,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 560;
     final say = switch (_phase) {
-      _Phase.sent => 'Na-send na! Hintayin ang teacher mo.',
-      _Phase.sending => 'Sandali lang, sending…',
+      _Phase.sent => T('Na-send na! Hintayin ang teacher mo.'),
+      _Phase.sending => T('Sandali lang, sending…'),
       _Phase.ask => _error != null
-          ? 'Hindi na-send. Subukan ulit.'
-          : 'Okay lang! Hihingi tayo ng reset sa teacher mo.',
+          ? T('Hindi na-send. Subukan ulit.')
+          : T('Okay lang! Hihingi tayo ng reset sa teacher mo.'),
     };
     final form = _phase == _Phase.sent ? _sentForm() : _askForm();
 
@@ -108,7 +109,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: MenuChip(
                   key: ForgotPasswordScreen.backKey,
                   icon: PixelGlyph.back,
-                  tooltip: 'Bumalik',
+                  tooltip: T('Bumalik'),
                   onTap: _leave,
                 ),
               ),
@@ -180,7 +181,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'I-send ito sa teacher mo:',
+          T('I-send ito sa teacher mo:'),
           style: GoogleFonts.poppins(
             fontSize: 19,
             height: 1.25,
@@ -209,10 +210,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 12),
         if (_error != null) ...[AuthError(_error!), const SizedBox(height: 12)],
         sending
-            ? const AuthBusyButton(label: 'SENDING…')
+            ? AuthBusyButton(label: T('SENDING…'))
             : GameButton(
                 key: ForgotPasswordScreen.sendKey,
-                label: 'I-SEND SA TEACHER',
+                label: T('I-SEND SA TEACHER'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: _send,
@@ -220,7 +221,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 12),
         GameButton(
           key: ForgotPasswordScreen.haveKey,
-          label: 'MAY PASSWORD NA AKO',
+          label: T('MAY PASSWORD NA AKO'),
           fontSize: 12,
           minHeight: 44,
           width: double.infinity,
@@ -243,7 +244,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const Icon(Icons.check_circle, color: AppColors.success, size: 36),
             const SizedBox(width: 10),
             Text(
-              'Na-send na!',
+              T('Na-send na!'),
               style: GoogleFonts.poppins(
                 fontSize: 23,
                 height: 1.25,
@@ -254,14 +255,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        const AuthHelp(
-          'Makikita ito ng teacher mo. Pwede kang bumalik mamaya. '
-          'Hindi mo kailangang maghintay dito.',
+        AuthHelp(
+          T('Makikita ito ng teacher mo. Pwede kang bumalik mamaya. Hindi mo kailangang maghintay dito.'),
         ),
         const SizedBox(height: 16),
         GameButton(
           key: ForgotPasswordScreen.doneKey,
-          label: 'BUMALIK SA LOGIN',
+          label: T('BUMALIK SA LOGIN'),
           fontSize: 13,
           width: double.infinity,
           onPressed: _leave,

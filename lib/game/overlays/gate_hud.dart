@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../widgets/gate_icon.dart';
 import '../cave_handler.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 
 /// World units in one metre on the gate indicator. The player is 120 units
 /// tall, so 100 units to the metre makes them a child of about 1.2 m, and the
@@ -122,8 +123,8 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: toPipe
-          ? 'Ang pipe ay $metres metro ang layo'
-          : 'Bukas na ang gate, $metres metro ang layo',
+          ? TF('Ang pipe ay {metres} metro ang layo', {'metres': metres})
+          : TF('Bukas na ang gate, {metres} metro ang layo', {'metres': metres}),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
@@ -181,10 +182,8 @@ class _Message extends StatelessWidget {
           Flexible(
             child: Text(
               toPipe
-                  ? 'Isang artifact na lang! Nasa ilalim ito: pumasok sa '
-                      'pipe, $metres m sa unahan.'
-                  : 'Nasagot na ang lahat ng artifact! Bukas na ang gate, '
-                      '$metres m sa unahan.',
+                  ? TF('Isang artifact na lang! Nasa ilalim ito: pumasok sa pipe, {metres} m sa unahan.', {'metres': metres})
+                  : TF('Nasagot na ang lahat ng artifact! Bukas na ang gate, {metres} m sa unahan.', {'metres': metres}),
               style: GoogleFonts.poppins(
                 color: AppColors.textPrimary,
                 fontSize: 12,

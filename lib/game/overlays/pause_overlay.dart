@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants.dart';
-import '../../widgets/living_backdrop.dart' show motionAllowed;
 import '../../widgets/pixel_icon.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 
 /// Pause menu overlay: one big gold play button in the middle, with Settings,
 /// Ulitin (start the level again) and Umalis (leave) as small round buttons around it. Each has one word
@@ -63,50 +63,59 @@ class PauseOverlayWidget extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (onSettings != null) ...[
-                        _PauseAction(
-                          key: settingsKey,
-                          label: 'SETTINGS',
-                          onTap: onSettings!,
-                          face: const _SmallFace(
-                              glyph: PixelGlyph.gear, color: AppColors.primary),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _PauseRow(
+                          key: playKey,
+                          label: T('ITULOY'),
+                          color: AppColors.accent,
+                          textColor: AppColors.primaryDark,
+                          icon: const Icon(Icons.play_arrow_rounded,
+                              size: 26, color: AppColors.primaryDark),
+                          onTap: () {
+                            game.overlays.remove('PauseOverlay');
+                            game.resumeEngine();
+                          },
                         ),
-                        const SizedBox(width: 34),
-                      ],
-                      _PauseAction(
-                        key: playKey,
-                        label: 'ITULOY',
-                        onTap: () {
-                          game.overlays.remove('PauseOverlay');
-                          game.resumeEngine();
-                        },
-                        face: const _PlayFace(),
-                        topGap: 0,
-                      ),
-                      const SizedBox(width: 34),
-                      if (onRestart != null) ...[
-                        _PauseAction(
-                          key: restartKey,
-                          label: 'ULITIN',
-                          onTap: () => _confirmRestart(context),
-                          face: const _SmallFace(
-                              glyph: PixelGlyph.restart,
-                              color: AppColors.primary),
+                        if (onSettings != null) ...[
+                          const SizedBox(height: _rowGap),
+                          _PauseRow(
+                            key: settingsKey,
+                            label: 'SETTINGS',
+                            color: AppColors.primary,
+                            textColor: AppColors.accent,
+                            icon: const PixelIcon(PixelGlyph.gear,
+                                size: 22, color: AppColors.accent),
+                            onTap: onSettings!,
+                          ),
+                        ],
+                        if (onRestart != null) ...[
+                          const SizedBox(height: _rowGap),
+                          _PauseRow(
+                            key: restartKey,
+                            label: T('ULITIN'),
+                            color: AppColors.primary,
+                            textColor: AppColors.accent,
+                            icon: const PixelIcon(PixelGlyph.restart,
+                                size: 22, color: AppColors.accent),
+                            onTap: () => _confirmRestart(context),
+                          ),
+                        ],
+                        const SizedBox(height: _rowGap),
+                        _PauseRow(
+                          key: quitKey,
+                          label: T('UMALIS'),
+                          color: const Color(0xFF8F2A22),
+                          textColor: AppColors.accent,
+                          icon: const PixelIcon(PixelGlyph.door,
+                              size: 22, color: AppColors.accent),
+                          onTap: () => _confirmQuit(context),
                         ),
-                        const SizedBox(width: 34),
                       ],
-                      _PauseAction(
-                        key: quitKey,
-                        label: 'UMALIS',
-                        onTap: () => _confirmQuit(context),
-                        face: const _SmallFace(
-                            glyph: PixelGlyph.door, color: Color(0xFF8F2A22)),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -128,7 +137,7 @@ class PauseOverlayWidget extends StatelessWidget {
           side: BorderSide(color: AppColors.primaryDark, width: 3),
         ),
         title: Text(
-          'Ulitin ang Level?',
+          T('Ulitin ang Level?'),
           style: GoogleFonts.poppins(
             fontSize: 13,
             height: 1.4,
@@ -136,7 +145,7 @@ class PauseOverlayWidget extends StatelessWidget {
           ),
         ),
         content: Text(
-          'Magsisimula ulit ang level na ito sa umpisa. Mawawala ang progress mo rito.',
+          T('Magsisimula ulit ang level na ito sa umpisa. Mawawala ang progress mo rito.'),
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: AppColors.textSecondary,
@@ -147,7 +156,7 @@ class PauseOverlayWidget extends StatelessWidget {
             key: const ValueKey('restart-cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
-              'Kanselahin',
+              T('Kanselahin'),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.bold,
                 color: AppColors.textSecondary,
@@ -164,7 +173,7 @@ class PauseOverlayWidget extends StatelessWidget {
               onRestart!();
             },
             child: Text(
-              'Ulitin',
+              T('Ulitin'),
               style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
           ),
@@ -183,7 +192,7 @@ class PauseOverlayWidget extends StatelessWidget {
           side: BorderSide(color: AppColors.primaryDark, width: 3),
         ),
         title: Text(
-          'Umalis sa Level?',
+          T('Umalis sa Level?'),
           style: GoogleFonts.poppins(
             fontSize: 13,
             height: 1.4,
@@ -191,7 +200,7 @@ class PauseOverlayWidget extends StatelessWidget {
           ),
         ),
         content: Text(
-          'Mawawala ang progress mo sa level na ito kung aalis ka ngayon.',
+          T('Mawawala ang progress mo sa level na ito kung aalis ka ngayon.'),
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: AppColors.textSecondary,
@@ -201,7 +210,7 @@ class PauseOverlayWidget extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
-              'Kanselahin',
+              T('Kanselahin'),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.bold,
                 color: AppColors.textSecondary,
@@ -221,7 +230,7 @@ class PauseOverlayWidget extends StatelessWidget {
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: Text(
-              'Umalis',
+              T('Umalis'),
               style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
           ),
@@ -231,27 +240,32 @@ class PauseOverlayWidget extends StatelessWidget {
   }
 }
 
-/// A round button and the one word under it. The whole column is the target, so
-/// a thumb that lands on the word still works.
-class _PauseAction extends StatefulWidget {
+// One row of the pause menu: the icon, then the word, on a button with a hard shadow.
+const double _rowWidth = 236;
+const double _rowHeight = 46;
+const double _rowGap = 8;
+
+class _PauseRow extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
-  final Widget face;
-  final double topGap;
+  final Widget icon;
+  final Color color;
+  final Color textColor;
 
-  const _PauseAction({
+  const _PauseRow({
     super.key,
     required this.label,
     required this.onTap,
-    required this.face,
-    this.topGap = 17,
+    required this.icon,
+    required this.color,
+    required this.textColor,
   });
 
   @override
-  State<_PauseAction> createState() => _PauseActionState();
+  State<_PauseRow> createState() => _PauseRowState();
 }
 
-class _PauseActionState extends State<_PauseAction> {
+class _PauseRowState extends State<_PauseRow> {
   bool _pressed = false;
 
   @override
@@ -265,112 +279,44 @@ class _PauseActionState extends State<_PauseAction> {
         onTapCancel: () => setState(() => _pressed = false),
         onTapUp: (_) => setState(() => _pressed = false),
         onTap: widget.onTap,
-        child: Padding(
-          padding: EdgeInsets.only(top: widget.topGap),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedScale(
-                scale: _pressed ? 0.92 : 1,
-                duration: const Duration(milliseconds: 80),
-                child: widget.face,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                widget.label,
-                style: GoogleFonts.poppins(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  height: 1.2,
-                  color: const Color(0xFFCDBA94),
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 80),
+          child: Container(
+            width: _rowWidth,
+            height: _rowHeight,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: widget.color,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.primaryDark, width: 3),
+              boxShadow: const [
+                BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3)),
+              ],
+            ),
+            child: Row(
+              children: [
+                SizedBox(width: 28, child: Center(child: widget.icon)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      height: 1.2,
+                      color: widget.textColor,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The big gold play button. It breathes slowly, unless the phone has animations
-/// removed.
-class _PlayFace extends StatefulWidget {
-  const _PlayFace();
-
-  @override
-  State<_PlayFace> createState() => _PlayFaceState();
-}
-
-class _PlayFaceState extends State<_PlayFace>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1800));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (motionAllowed(context)) {
-      if (!_controller.isAnimating) _controller.repeat(reverse: true);
-    } else {
-      _controller.stop();
-      _controller.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => Transform.scale(
-        scale: 1 + 0.045 * Curves.easeInOut.transform(_controller.value),
-        child: child,
-      ),
-      child: Container(
-        width: 88,
-        height: 88,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.accent,
-          border: Border.all(color: AppColors.primaryDark, width: 4),
-          boxShadow: const [
-            BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 4)),
-          ],
-        ),
-        child: const Icon(Icons.play_arrow_rounded,
-            size: 52, color: AppColors.primaryDark),
-      ),
-    );
-  }
-}
-
-class _SmallFace extends StatelessWidget {
-  final PixelGlyph glyph;
-  final Color color;
-  const _SmallFace({required this.glyph, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 54,
-      height: 54,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.primaryDark, width: 3),
-        boxShadow: const [
-          BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3)),
-        ],
-      ),
-      child: PixelIcon(glyph, size: 28, color: AppColors.accent),
     );
   }
 }

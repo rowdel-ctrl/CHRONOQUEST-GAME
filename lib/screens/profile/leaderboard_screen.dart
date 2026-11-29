@@ -8,6 +8,7 @@ import '../../services/api_service.dart';
 import '../../widgets/game_ui.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 typedef LeaderboardLoader = Future<LeaderboardBoard> Function(String scope);
 
@@ -97,7 +98,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   children: [
                     MenuChip(
                       icon: PixelGlyph.back,
-                      tooltip: 'Bumalik',
+                      tooltip: T('Bumalik'),
                       onTap: () => context.pop(),
                     ),
                     const SizedBox(width: 6),
@@ -119,7 +120,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: _Segments(
-                          labels: const ['KLASE KO', 'SCHOOL NATIN'],
+                          labels: [T('KLASE KO'), T('SCHOOL NATIN')],
                           selected: _tab,
                           onSelect: (i) => setState(() => _tab = i),
                         ),
@@ -137,16 +138,16 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                             CircularProgressIndicator(color: AppColors.accent))
                     : _error || board == null
                         ? _Message(
-                            title: 'HINDI MA-LOAD',
-                            body: 'Walang internet o hindi maabot ang server.',
-                            button: 'SUBUKAN ULIT',
+                            title: T('HINDI MA-LOAD'),
+                            body: T('Walang internet o hindi maabot ang server.'),
+                            button: T('SUBUKAN ULIT'),
                             onButton: _load,
                           )
                         : board.leaders.isEmpty
-                            ? const _Message(
-                                title: 'WALA PANG PUNTOS',
+                            ? _Message(
+                                title: T('WALA PANG PUNTOS'),
                                 body:
-                                    'Maglaro ng isang level para lumabas ka dito.',
+                                    T('Maglaro ng isang level para lumabas ka dito.'),
                               )
                             : _Board(
                                 // A different tab is a different list.
@@ -225,10 +226,10 @@ class _RefreshChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'I-refresh',
+      message: T('I-refresh'),
       child: Semantics(
         button: true,
-        label: 'I-refresh',
+        label: T('I-refresh'),
         child: GestureDetector(
           key: LeaderboardScreen.refreshKey,
           behavior: HitTestBehavior.opaque,
@@ -587,9 +588,9 @@ class _MeCard extends StatelessWidget {
 
     final String message;
     if (rank == 1) {
-      message = 'Ikaw ang nangunguna!';
+      message = T('Ikaw ang nangunguna!');
     } else if (above == null) {
-      message = 'Maglaro ng level para umakyat.';
+      message = T('Maglaro ng level para umakyat.');
     } else if (!inList) {
       message =
           '${_grouped(gap < 0 ? 0 : gap)} puntos pa para makapasok sa top 20';
@@ -608,7 +609,7 @@ class _MeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('IKAW', style: small),
+          Text(T('IKAW'), style: small),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -692,7 +693,7 @@ class _MeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text('${_grouped(score)} PUNTOS', style: small),
+          Text(TF('{score} PUNTOS', {'score': _grouped(score)}), style: small),
         ],
       ),
     );

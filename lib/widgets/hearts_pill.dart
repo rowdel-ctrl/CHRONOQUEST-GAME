@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/constants.dart';
 import '../providers/game_provider.dart';
+import '../core/app_language.dart';
 
 String formatHeartCountdown(Duration d) {
   final minutes = d.inMinutes;
@@ -62,7 +63,7 @@ class _HeartsPillState extends ConsumerState<HeartsPill> {
     final isEmpty = hearts.count <= 0;
 
     return Semantics(
-      label: 'Puso: ${hearts.count} sa ${GameConstants.maxHearts}',
+      label: TF('Puso: {count} sa {max}', {'count': hearts.count, 'max': GameConstants.maxHearts}),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 5, 5, 5),
         decoration: BoxDecoration(
@@ -135,7 +136,7 @@ class _PlusButton extends StatelessWidget {
     // than a button that silently does nothing.
     return Semantics(
       button: true,
-      label: 'Bumili ng puso',
+      label: T('Bumili ng puso'),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

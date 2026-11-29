@@ -7,6 +7,7 @@ import '../../providers/control_scheme_provider.dart';
 import '../../providers/game_provider.dart';
 import '../../widgets/game_ui.dart';
 import 'settings_header.dart';
+import '../../core/app_language.dart';
 
 /// Kontrol: pick how to move. Two cards, each showing a level as it looks in play
 /// (your own hero on the deck, the hearts, pause, jump and attack) with the
@@ -27,15 +28,15 @@ class ControlsScreen extends ConsumerWidget {
     final joystick = ControlSchemeCard(
       scheme: ControlScheme.joystick,
       title: 'JOYSTICK',
-      hint: 'I-drag ang bilog para gumalaw',
+      hint: T('I-drag ang bilog para gumalaw'),
       selected: scheme == ControlScheme.joystick,
       heroId: hero,
       onTap: () => choose(ControlScheme.joystick),
     );
     final arrows = ControlSchemeCard(
       scheme: ControlScheme.arrows,
-      title: 'MGA ARROW',
-      hint: 'Pindutin ang kaliwa o kanan',
+      title: T('MGA ARROW'),
+      hint: T('Pindutin ang kaliwa o kanan'),
       selected: scheme == ControlScheme.arrows,
       heroId: hero,
       onTap: () => choose(ControlScheme.arrows),
@@ -47,7 +48,7 @@ class ControlsScreen extends ConsumerWidget {
         child: SafeArea(
           child: Column(
             children: [
-              const SettingsHeader(title: 'KONTROL'),
+              SettingsHeader(title: T('KONTROL')),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
@@ -72,7 +73,7 @@ class ControlsScreen extends ConsumerWidget {
                           ],
                           const SizedBox(height: 14),
                           Text(
-                            'Saved na sa device na ito.',
+                            T('Saved na sa device na ito.'),
                             style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: const Color(0xFFC9BEDB),
@@ -200,8 +201,8 @@ class ControlSchemeCard extends StatelessWidget {
                       ),
                       if (selected) ...[
                         const SizedBox(width: 8),
-                        const GameBadge(
-                          text: 'NAKAPILI',
+                        GameBadge(
+                          text: T('NAKAPILI'),
                           color: AppColors.success,
                           textColor: Color(0xFF0E2A0C),
                           fontSize: 8,

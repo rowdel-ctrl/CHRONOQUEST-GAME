@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../providers/update_provider.dart';
 import 'living_backdrop.dart';
 import 'pixel_icon.dart';
+import '../core/app_language.dart';
 
 /// The "new version" card, drawn over a menu screen (put it last in the screen's
 /// Stack, inside a `Positioned.fill`). It shows once for each version: DOWNLOAD
@@ -50,7 +51,7 @@ class UpdateCard extends ConsumerWidget {
                     child: Semantics(
                       container: true,
                       label:
-                          must ? 'Kailangan mag-update' : 'May bagong version',
+                          must ? T('Kailangan mag-update') : T('May bagong version'),
                       child: PanelCard(
                         key: cardKey,
                         tone: tone,
@@ -61,8 +62,8 @@ class UpdateCard extends ConsumerWidget {
                             const SizedBox(height: 14),
                             Text(
                               must
-                                  ? 'Mag-update muna bago maglaro'
-                                  : 'May bagong version na!',
+                                  ? T('Mag-update muna bago maglaro')
+                                  : T('May bagong version na!'),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 fontSize: 17,
@@ -76,7 +77,7 @@ class UpdateCard extends ConsumerWidget {
                             if (bullets.isNotEmpty) ...[
                               const SizedBox(height: 10),
                               PanelNotes(
-                                heading: must ? 'BAKIT?' : "WHAT'S NEW",
+                                heading: must ? T('BAKIT?') : "WHAT'S NEW",
                                 lines: bullets,
                                 tone: tone,
                               ),
@@ -88,7 +89,7 @@ class UpdateCard extends ConsumerWidget {
                                   flex: 3,
                                   child: GoldButton(
                                     key: downloadKey,
-                                    label: 'DOWNLOAD',
+                                    label: T('DOWNLOAD'),
                                     onTap: notifier.openDownload,
                                   ),
                                 ),
@@ -202,7 +203,7 @@ class _Versions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Version $from papuntang $to',
+      label: TF('Version {from} papuntang {to}', {'from': from, 'to': to}),
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -254,7 +255,7 @@ class PanelNotes extends StatelessWidget {
         tone == AppColors.danger ? const Color(0xFFFF8F86) : AppColors.accent;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(6),
@@ -273,12 +274,12 @@ class PanelNotes extends StatelessWidget {
           ),
           for (final line in lines)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: EdgeInsets.only(top: 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 5, right: 8),
+                    padding: EdgeInsets.only(top: 5, right: 8),
                     child: Transform.rotate(
                       angle: 0.785398,
                       child: Container(
@@ -311,7 +312,7 @@ class GoldButton extends StatefulWidget {
   final VoidCallback onTap;
   final PixelGlyph? icon;
   final String? semanticLabel;
-  const GoldButton({
+  GoldButton({
     super.key,
     required this.label,
     required this.onTap,
@@ -326,7 +327,7 @@ class GoldButton extends StatefulWidget {
 class GoldButtonState extends State<GoldButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _beat = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1800));
+      vsync: this, duration: Duration(milliseconds: 1800));
 
   @override
   void didChangeDependencies() {
@@ -349,7 +350,7 @@ class GoldButtonState extends State<GoldButton>
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: widget.semanticLabel ?? widget.label,
+      label: widget.semanticLabel != null ? T(widget.semanticLabel!) : widget.label,
       excludeSemantics: true,
       child: GestureDetector(
         onTap: widget.onTap,
@@ -367,7 +368,7 @@ class GoldButtonState extends State<GoldButton>
               color: AppColors.accent,
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: AppColors.primaryDark, width: 3),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3))
               ],
             ),
@@ -377,7 +378,7 @@ class GoldButtonState extends State<GoldButton>
                 if (widget.icon != null) ...[
                   PixelIcon(widget.icon!,
                       size: 18, color: AppColors.primaryDark),
-                  const SizedBox(width: 7),
+                  SizedBox(width: 7),
                 ],
                 Text(
                   widget.label,
@@ -402,7 +403,7 @@ class WoodButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final String? semanticLabel;
-  const WoodButton({
+  WoodButton({
     super.key,
     required this.label,
     required this.onTap,
@@ -413,7 +414,7 @@ class WoodButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: semanticLabel ?? label,
+      label: semanticLabel != null ? T(semanticLabel!) : label,
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -459,7 +460,7 @@ class UpdateChip extends ConsumerWidget {
     if (latest == null || !state.showChip) return const SizedBox.shrink();
     return Semantics(
       button: true,
-      label: 'May bagong version ${latest.version}. I-download',
+      label: TF('May bagong version {v}. I-download', {'v': latest.version}),
       excludeSemantics: true,
       child: GestureDetector(
         key: chipKey,
@@ -546,7 +547,7 @@ class UpdateRow extends ConsumerWidget {
                 ),
                 if (latest != null)
                   Text(
-                    'May new version: ${latest.version}',
+                    TF('May new version: {v}', {'v': latest.version}),
                     style: GoogleFonts.poppins(
                         fontSize: 10, color: AppColors.surface),
                   ),
@@ -556,7 +557,7 @@ class UpdateRow extends ConsumerWidget {
           if (latest != null)
             Semantics(
               button: true,
-              label: 'I-download ang bagong version',
+              label: T('I-download ang bagong version'),
               excludeSemantics: true,
               child: GestureDetector(
                 key: downloadKey,
@@ -583,7 +584,7 @@ class UpdateRow extends ConsumerWidget {
                           size: 14, color: AppColors.primaryDark),
                       const SizedBox(width: 5),
                       Text(
-                        'DOWNLOAD',
+                        T('DOWNLOAD'),
                         style: GoogleFonts.poppins(
                           fontSize: 10.5,
                           fontWeight: FontWeight.bold,

@@ -27,6 +27,7 @@ import '../splash/splash_screen.dart';
 import 'auth_widgets.dart';
 import 'forgot_password_screen.dart';
 import 'move_up_screen.dart';
+import '../../core/app_language.dart';
 
 /// The class code and username of the last sign-in on this phone.
 typedef LastSignIn = ({String classCode, String username});
@@ -262,25 +263,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final text = _controllerFor(s).text;
     switch (s) {
       case LoginStep.classCode:
-        return text.trim().isEmpty ? 'I-type ang class code' : null;
+        return text.trim().isEmpty ? T('I-type ang class code') : null;
       case LoginStep.firstName:
         return nameProblem(tidyName(text), NameBox.first);
       case LoginStep.lastName:
         return nameProblem(tidyName(text), NameBox.last) ??
             sameWordProblem(tidyName(_firstName.text), tidyName(text));
       case LoginStep.username:
-        return text.trim().isEmpty ? 'I-type ang username' : null;
+        return text.trim().isEmpty ? T('I-type ang username') : null;
       case LoginStep.password:
-        if (text.isEmpty) return 'I-type ang password';
+        if (text.isEmpty) return T('I-type ang password');
         // The length rule is for choosing a password. On "Balik na ako" a short
         // one is just a wrong one, and the server says so.
         if (_joining == true && text.length < 6) {
-          return 'Dapat 6 characters o higit pa';
+          return T('Dapat 6 characters o higit pa');
         }
         return null;
       case LoginStep.confirm:
-        if (text.isEmpty) return 'Ulitin ang password';
-        if (text != _password.text) return 'Hindi pareho ang password';
+        if (text.isEmpty) return T('Ulitin ang password');
+        if (text != _password.text) return T('Hindi pareho ang password');
         return null;
     }
   }
@@ -467,7 +468,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _stepsView(AuthState auth, bool wide) {
     final step = _step;
     final error = _errorFor(step, auth);
-    final mode = _joining == true ? 'Bago ako' : 'Balik na ako';
+    final mode = _joining == true ? T('Bago ako') : T('Balik na ako');
     return Stack(
       children: [
         Positioned(
@@ -476,7 +477,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: MenuChip(
             key: LoginScreen.backKey,
             icon: PixelGlyph.back,
-            tooltip: 'Bumalik',
+            tooltip: T('Bumalik'),
             onTap: _back,
           ),
         ),
@@ -489,7 +490,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               key: LoginScreen.stepsKey,
               count: _steps.length,
               index: _index,
-              caption: '$mode · Hakbang ${_index + 1} ng ${_steps.length}',
+              caption: TF('{mode} · Hakbang {n} ng {total}', {'mode': mode, 'n': _index + 1, 'total': _steps.length}),
             ),
           ),
         ),
@@ -554,11 +555,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         else
           AuthGuide(
             say: auth.isLoading
-                ? 'Sandali lang, chine-check ko…'
+                ? T('Sandali lang, chine-check ko…')
                 : _nameTaken || _sessionActive
-                    ? 'Sandali lang!'
+                    ? T('Sandali lang!')
                     : error != null
-                        ? 'May kailangang ayusin. Subukan ulit!'
+                        ? T('May kailangang ayusin. Subukan ulit!')
                         : _guideLine(_step),
           ),
       ],
@@ -567,24 +568,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   String _guideLine(LoginStep s) => switch (s) {
         LoginStep.classCode =>
-          'Nasa poster ng teacher mo, o i-scan ang QR sa kaliwa.',
+          T('Nasa poster ng teacher mo, o i-scan ang QR sa kaliwa.'),
         LoginStep.firstName =>
-          'Tunay na pangalan, ha. Makikita ito ng teacher mo.',
-        LoginStep.lastName => 'Konti na lang!',
-        LoginStep.username => 'Kumusta ulit!',
+          T('Tunay na pangalan, ha. Makikita ito ng teacher mo.'),
+        LoginStep.lastName => T('Konti na lang!'),
+        LoginStep.username => T('Kumusta ulit!'),
         LoginStep.password =>
-          _joining == true ? 'Sikreto mo ito, ha!' : 'Welcome back!',
-        LoginStep.confirm => 'Last na!',
+          _joining == true ? T('Sikreto mo ito, ha!') : 'Welcome back!',
+        LoginStep.confirm => T('Last na!'),
       };
 
   String _questionText(LoginStep s) => switch (s) {
-        LoginStep.classCode => 'Anong class code ng klase mo?',
-        LoginStep.firstName => 'Ano ang pangalan mo?',
-        LoginStep.lastName => 'Ano ang apelyido mo?',
-        LoginStep.username => 'Ano ang username mo?',
+        LoginStep.classCode => T('Anong class code ng klase mo?'),
+        LoginStep.firstName => T('Ano ang pangalan mo?'),
+        LoginStep.lastName => T('Ano ang apelyido mo?'),
+        LoginStep.username => T('Ano ang username mo?'),
         LoginStep.password =>
-          _joining == true ? 'Gumawa ng password.' : 'Ano ang password mo?',
-        LoginStep.confirm => 'Ulitin ang password.',
+          _joining == true ? T('Gumawa ng password.') : T('Ano ang password mo?'),
+        LoginStep.confirm => T('Ulitin ang password.'),
       };
 
   String _hint(LoginStep s) => switch (s) {
@@ -593,7 +594,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         LoginStep.lastName => 'Dela Cruz',
         LoginStep.username => 'juandelacruz',
         LoginStep.password => _joining == true ? '6 o higit pa' : 'Password',
-        LoginStep.confirm => 'Ulitin ang password',
+        LoginStep.confirm => T('Ulitin ang password'),
       };
 
   Widget _question(AuthState auth, String? error, {required bool wide}) {
@@ -628,7 +629,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         trailing = const AuthTick();
       } else if (!wide) {
         trailing = IconButton(
-          tooltip: 'I-scan ang QR',
+          tooltip: T('I-scan ang QR'),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints.tightFor(width: 44, height: 44),
           icon: const Icon(Icons.qr_code_scanner,
@@ -647,30 +648,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       help = AuthHelp(
         controller.text.length >= 6
             ? '✓ 6 o higit pang character'
-            : 'Dapat 6 characters o higit pa',
+            : T('Dapat 6 characters o higit pa'),
         good: controller.text.length >= 6 ? true : null,
       );
     } else if (step == LoginStep.confirm && controller.text.isNotEmpty) {
       final match = controller.text == _password.text;
-      help = AuthHelp(match ? '✓ Pareho na' : 'Hindi pa pareho', good: match);
+      help = AuthHelp(match ? T('✓ Pareho na') : T('Hindi pa pareho'), good: match);
     } else if (step == LoginStep.classCode && _codeIsScanned) {
-      help = const AuthHelp('Na-scan mula sa QR ng teacher.', good: true);
+      help = AuthHelp(T('Na-scan mula sa QR ng teacher.'), good: true);
     } else if (step == LoginStep.classCode) {
       help = AuthHelp(wide
-          ? 'Nasa poster ng teacher mo, o i-scan ang QR sa kaliwa.'
-          : 'Nasa poster ng teacher mo, o pindutin ang scan.');
+          ? T('Nasa poster ng teacher mo, o i-scan ang QR sa kaliwa.')
+          : T('Nasa poster ng teacher mo, o pindutin ang scan.'));
     } else if (lastNameOk) {
       help = AuthHelp(
-        '✓ Makikita ng teacher mo: ${fullName(tidyName(_firstName.text), tidyName(controller.text))}',
+        TF('✓ Makikita ng teacher mo: {name}', {'name': fullName(tidyName(_firstName.text), tidyName(controller.text))}),
         good: true,
       );
     } else if (step == LoginStep.firstName) {
-      help = const AuthHelp('Unang pangalan lang. Hal. Juan o Maria Clara.');
+      help = AuthHelp(T('Unang pangalan lang. Hal. Juan o Maria Clara.'));
     } else if (step == LoginStep.lastName) {
-      help = const AuthHelp('Apelyido lang. Hal. Dela Cruz.');
+      help = AuthHelp(T('Apelyido lang. Hal. Dela Cruz.'));
     } else if (step == LoginStep.username) {
-      help = const AuthHelp(
-          'Nasa isinulat o screenshot mo. Nakalimutan? Itanong sa teacher mo.');
+      help = AuthHelp(
+          T('Nasa isinulat o screenshot mo. Nakalimutan? Itanong sa teacher mo.'));
     } else if (!wide) {
       help = AuthHelp(_guideLine(step));
     }
@@ -736,12 +737,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 12),
         ],
         auth.isLoading
-            ? const AuthBusyButton(label: 'SANDALI LANG…')
+            ? AuthBusyButton(label: T('SANDALI LANG…'))
             : GameButton(
                 key: LoginScreen.nextKey,
                 label: _isLast
-                    ? (_joining == true ? 'SUMALI SA KLASE' : 'MAG-LOGIN')
-                    : 'SUSUNOD',
+                    ? (_joining == true ? T('SUMALI SA KLASE') : T('MAG-LOGIN'))
+                    : T('SUSUNOD'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: _next,
@@ -757,7 +758,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Gamit na ang account mo sa ibang device.',
+          T('Gamit na ang account mo sa ibang device.'),
           style: GoogleFonts.poppins(
             fontSize: wide ? 23 : 19,
             height: 1.25,
@@ -766,14 +767,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        const AuthHelp('Isang device lang ang puwede sa isang account. '
-            'Kung ituloy mo rito, ma-lo-logout ang kabilang device.'),
+        AuthHelp(T('Isang device lang ang puwede sa isang account. Kung ituloy mo rito, ma-lo-logout ang kabilang device.')),
         const SizedBox(height: 14),
         auth.isLoading
-            ? const AuthBusyButton(label: 'SANDALI LANG…')
+            ? AuthBusyButton(label: T('SANDALI LANG…'))
             : GameButton(
                 key: LoginScreen.sessionActiveGoOnKey,
-                label: 'ITULOY DITO',
+                label: T('ITULOY DITO'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: () => _submit(takeOver: true),
@@ -781,7 +781,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 14),
         GameButton(
           key: LoginScreen.sessionActiveCancelKey,
-          label: 'HUWAG NA',
+          label: T('HUWAG NA'),
           fontSize: 13,
           width: double.infinity,
           color: AppColors.surface,
@@ -800,7 +800,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'May $name na sa klase mo.',
+          TF('May {name} na sa klase mo.', {'name': name}),
           style: GoogleFonts.poppins(
             fontSize: wide ? 23 : 19,
             height: 1.25,
@@ -809,8 +809,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        const AuthHelp("Ikaw ba 'yon? Kung oo, mag-login ka na lang. "
-            'Kung magkapangalan lang kayo, ituloy mo.'),
+        AuthHelp(T("Ikaw ba 'yon? Kung oo, mag-login ka na lang. Kung magkapangalan lang kayo, ituloy mo.")),
         const SizedBox(height: 14),
         GameButton(
           key: LoginScreen.sameNameLoginKey,
@@ -821,10 +820,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         const SizedBox(height: 14),
         auth.isLoading
-            ? const AuthBusyButton(label: 'SANDALI LANG…')
+            ? AuthBusyButton(label: T('SANDALI LANG…'))
             : GameButton(
                 key: LoginScreen.sameNameGoOnKey,
-                label: 'IBANG TAO AKO',
+                label: T('IBANG TAO AKO'),
                 fontSize: 13,
                 width: double.infinity,
                 color: AppColors.surface,
@@ -874,7 +873,7 @@ class _Identity extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(
-            'Hindi ikaw? Palitan',
+            T('Hindi ikaw? Palitan'),
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -899,7 +898,7 @@ class _ForgotLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Text(
-      hot ? 'Forgot password? Tap dito.' : 'Forgot password?',
+      hot ? T('Forgot password? Tap dito.') : 'Forgot password?',
       textAlign: TextAlign.center,
       style: GoogleFonts.poppins(
         fontSize: hot ? 14 : 13,
@@ -992,16 +991,16 @@ class _ChoiceViewState extends State<_ChoiceView> {
         ],
         _ChoiceButton(
           key: LoginScreen.newKey,
-          title: 'BAGO AKO',
-          subtitle: 'Sasali ako sa klase ng teacher ko',
+          title: T('BAGO AKO'),
+          subtitle: T('Sasali ako sa klase ng teacher ko'),
           color: AppColors.accent,
           onTap: () => widget.onChoose(true),
         ),
         const SizedBox(height: 16),
         _ChoiceButton(
           key: LoginScreen.returningKey,
-          title: 'BALIK NA AKO',
-          subtitle: 'May account na ako',
+          title: T('BALIK NA AKO'),
+          subtitle: T('May account na ako'),
           color: AppColors.surface,
           onTap: () => widget.onChoose(false),
         ),
@@ -1300,7 +1299,7 @@ class _GuestButtonState extends State<_GuestButton> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Play as a guest. Subukan muna ang laro',
+      label: T('Play as a guest. Subukan muna ang laro'),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -1354,7 +1353,7 @@ class _GuestButtonState extends State<_GuestButton> {
                       ),
                     ),
                     Text(
-                      'Subukan muna ang laro',
+                      T('Subukan muna ang laro'),
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         height: 1.2,

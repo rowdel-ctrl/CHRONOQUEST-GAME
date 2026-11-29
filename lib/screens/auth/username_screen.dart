@@ -8,6 +8,7 @@ import '../../core/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/game_ui.dart';
 import 'auth_widgets.dart';
+import '../../core/app_language.dart';
 
 /// Shown once, right after a new student joins: the username the server made from
 /// their name. They cannot choose it, so this is where they learn what it is, with
@@ -43,7 +44,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Ito ang username mo.',
+          T('Ito ang username mo.'),
           style: GoogleFonts.poppins(
             fontSize: wide ? 23 : 19,
             height: 1.25,
@@ -64,7 +65,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
             const SizedBox(width: 10),
             GameButton(
               key: UsernameScreen.copyKey,
-              label: _copied ? 'NAKOPYA' : 'KOPYAHIN',
+              label: _copied ? T('NAKOPYA') : T('KOPYAHIN'),
               fontSize: 11,
               horizontalPadding: 10,
               color: AppColors.surface,
@@ -73,12 +74,11 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        const AuthHelp('Kailangan mo ito kapag nag-login ka sa ibang phone. '
-            'Sa phone na ito, naaalala na ito ng laro.'),
+        AuthHelp(T('Kailangan mo ito kapag nag-login ka sa ibang phone. Sa phone na ito, naaalala na ito ng laro.')),
         const SizedBox(height: 14),
         GameButton(
           key: UsernameScreen.goKey,
-          label: 'TULOY',
+          label: T('TULOY'),
           fontSize: 13,
           width: double.infinity,
           onPressed: _go,
@@ -101,7 +101,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const SizedBox(
+                          SizedBox(
                             width: 262,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -109,7 +109,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
                                 AuthWordmark(),
                                 SizedBox(height: 10),
                                 AuthGuide(
-                                    say: 'Isulat mo o i-screenshot ito, ha!'),
+                                    say: T('Isulat mo o i-screenshot ito, ha!')),
                               ],
                             ),
                           ),

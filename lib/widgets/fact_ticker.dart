@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/constants.dart';
 import '../data/login_facts.dart';
 import 'living_backdrop.dart';
+import '../core/app_language.dart';
 
 /// "Alam mo ba?" and one short history fact, changing every few seconds. A small
 /// dark pill with a gold lead-in, for the foot of the first screen.
@@ -66,8 +67,8 @@ class _FactTickerState extends State<FactTicker> {
         child: Text.rich(
           key: ValueKey(fact.text),
           TextSpan(children: [
-            const TextSpan(
-              text: 'Alam mo ba? ',
+            TextSpan(
+              text: T('Alam mo ba? '),
               style: TextStyle(
                   color: AppColors.accent, fontWeight: FontWeight.w700),
             ),

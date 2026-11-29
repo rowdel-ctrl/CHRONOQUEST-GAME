@@ -15,6 +15,7 @@ import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_top_bar.dart';
 import '../../widgets/new_badge.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 /// TINDAHAN: spend coins on hearts and power-ups. The coins, hearts and
 /// power-ups are the phone's own wallet (GameNotifier), so a purchase shows at
@@ -116,7 +117,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         bump: _bumps['heart'] ?? 0,
         color: AppColors.danger,
         asset: 'assets/ui/heart_full.png',
-        name: 'PUSO',
+        name: T('PUSO'),
         poor: missing > 0 && !canOne,
         blurb: _HeartStatus(
           count: game.hearts.count,
@@ -124,24 +125,24 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           offline: missing > 0 && countdown == null,
         ),
         short:
-            missing > 0 && !canOne ? 'Kulang ${heartPrice - game.coins}' : null,
+            missing > 0 && !canOne ? TF('Kulang {n}', {'n': heartPrice - game.coins}) : null,
         zone: Column(
           children: [
             if (missing <= 0)
-              const _PriceButton(
-                text: 'PUNO NA',
-                semantics: 'Puno na ang puso',
+              _PriceButton(
+                text: T('PUNO NA'),
+                semantics: T('Puno na ang puso'),
                 onTap: null,
               )
             else
               _PriceButton(
                 key: ShopScreen.buyHeartKey,
                 price: heartPrice,
-                semantics: 'Bumili ng 1 puso, $heartPrice coins',
+                semantics: TF('Bumili ng 1 puso, {price} coins', {'price': heartPrice}),
                 onTap: canOne
                     ? () {
                         if (notifier.buyHeart()) {
-                          _say('NABILI! +1 PUSO', 'heart');
+                          _say(T('NABILI! +1 PUSO'), 'heart');
                         }
                       }
                     : null,
@@ -154,7 +155,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 onTap: canFill
                     ? () {
                         if (notifier.buyAllHearts()) {
-                          _say('PUNO NA ANG PUSO!', 'heart');
+                          _say(T('PUNO NA ANG PUSO!'), 'heart');
                         }
                       }
                     : null,
@@ -170,13 +171,13 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           name: _names[kind]!.toUpperCase(),
           poor: game.coins < kind.priceCoins,
           blurb: Text(
-            _blurbs[kind]!,
+            T(_blurbs[kind]!),
             textAlign: TextAlign.center,
             maxLines: 2,
             style: _blurbStyle,
           ),
           short: game.coins < kind.priceCoins
-              ? 'Kulang ${kind.priceCoins - game.coins}'
+              ? TF('Kulang {n}', {'n': kind.priceCoins - game.coins})
               : null,
           zone: Column(
             children: [
@@ -184,7 +185,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 key: ShopScreen.buyKey(kind),
                 price: kind.priceCoins,
                 semantics:
-                    'Bumili ng ${_names[kind]}, ${kind.priceCoins} coins',
+                    TF('Bumili ng {name}, {price} coins', {'name': _names[kind], 'price': kind.priceCoins}),
                 onTap: game.coins >= kind.priceCoins
                     ? () {
                         if (notifier.buyPowerUp(kind)) {
@@ -195,7 +196,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                             PowerUpKind.shield => now.shield,
                             PowerUpKind.timeFreeze => now.timeFreeze,
                           };
-                          _say('NABILI! ${_names[kind]!.toUpperCase()} ×$count',
+                          _say(TF('NABILI! {name} ×{count}', {'name': _names[kind]!.toUpperCase(), 'count': count}),
                               kind.name);
                         }
                       }
@@ -210,7 +211,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'MERON KA',
+                          T('MERON KA'),
                           style: GoogleFonts.poppins(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -253,7 +254,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 Column(
                   children: [
                     MenuTopBar(
-                      title: 'TINDAHAN',
+                      title: T('TINDAHAN'),
                       onBack: _back,
                       actions: [_CoinsPill(coins: game.coins)],
                     ),
@@ -673,7 +674,7 @@ class _HeartStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Puso: $count sa ${GameConstants.maxHearts}',
+      label: TF('Puso: {count} sa {max}', {'count': count, 'max': GameConstants.maxHearts}),
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -718,7 +719,7 @@ class _HeartStatus extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Mag-online para sa libreng puso',
+                  T('Mag-online para sa libreng puso'),
                   style: GoogleFonts.poppins(
                       fontSize: 10, height: 1.1, color: _soft),
                 ),
@@ -843,7 +844,7 @@ class _FillButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: !off,
-      label: 'Punuin ang puso, $price coins',
+      label: TF('Punuin ang puso, {price} coins', {'price': price}),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -866,7 +867,7 @@ class _FillButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('PUNUIN', style: style),
+                  Text(T('PUNUIN'), style: style),
                   const SizedBox(width: 6),
                   Image.asset('assets/collectibles/coin.png',
                       width: 12, height: 12, filterQuality: FilterQuality.none),

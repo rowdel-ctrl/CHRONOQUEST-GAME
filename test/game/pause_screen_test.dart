@@ -19,20 +19,21 @@ Future<ChronoGame> _pump(WidgetTester tester, {Size size = const Size(800, 360),
 }
 
 void main() {
-  testWidgets('the play button is the big one, with a small button either side', (tester) async {
-    await _pump(tester, onSettings: () {});
+  testWidgets('the four buttons stack in a column: CONTINUE on top, then SETTINGS, RETRY and QUIT', (tester) async {
+    await _pump(tester, onSettings: () {}, onRestart: () {});
 
-    Finder face(Key key, double side) => find.descendant(
-        of: find.byKey(key),
-        matching: find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == side));
-    expect(face(PauseOverlayWidget.playKey, 88), findsOneWidget);
-    expect(face(PauseOverlayWidget.settingsKey, 54), findsOneWidget);
-    expect(face(PauseOverlayWidget.quitKey, 54), findsOneWidget);
-    expect(find.byKey(PauseOverlayWidget.quitKey), findsOneWidget);
-    expect(tester.getCenter(find.byKey(PauseOverlayWidget.settingsKey)).dx,
-        lessThan(tester.getCenter(find.byKey(PauseOverlayWidget.playKey)).dx));
-    expect(tester.getCenter(find.byKey(PauseOverlayWidget.quitKey)).dx,
-        greaterThan(tester.getCenter(find.byKey(PauseOverlayWidget.playKey)).dx));
+    double top(Key key) => tester.getTopLeft(find.byKey(key)).dy;
+    expect(top(PauseOverlayWidget.playKey), lessThan(top(PauseOverlayWidget.settingsKey)));
+    expect(top(PauseOverlayWidget.settingsKey), lessThan(top(PauseOverlayWidget.restartKey)));
+    expect(top(PauseOverlayWidget.restartKey), lessThan(top(PauseOverlayWidget.quitKey)));
+    // one column: the rows share a left edge
+    final left = tester.getTopLeft(find.byKey(PauseOverlayWidget.playKey)).dx;
+    for (final key in [PauseOverlayWidget.settingsKey, PauseOverlayWidget.restartKey, PauseOverlayWidget.quitKey]) {
+      expect(tester.getTopLeft(find.byKey(key)).dx, left, reason: '$key');
+    }
+    expect(find.text('ITULOY'), findsOneWidget);
+    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('UMALIS'), findsOneWidget);
   });
 
   testWidgets('play puts the game back', (tester) async {
@@ -68,9 +69,9 @@ void main() {
     testWidgets('sits between play and leave, and asks before it restarts', (tester) async {
       var restarts = 0;
       await _pump(tester, onSettings: () {}, onRestart: () => restarts++);
-      final x = tester.getCenter(find.byKey(PauseOverlayWidget.restartKey)).dx;
-      expect(x, greaterThan(tester.getCenter(find.byKey(PauseOverlayWidget.playKey)).dx));
-      expect(x, lessThan(tester.getCenter(find.byKey(PauseOverlayWidget.quitKey)).dx));
+      final y = tester.getTopLeft(find.byKey(PauseOverlayWidget.restartKey)).dy;
+      expect(y, greaterThan(tester.getTopLeft(find.byKey(PauseOverlayWidget.playKey)).dy));
+      expect(y, lessThan(tester.getTopLeft(find.byKey(PauseOverlayWidget.quitKey)).dy));
       expect(find.text('ULITIN'), findsOneWidget);
 
       await tester.tap(find.byKey(PauseOverlayWidget.restartKey));

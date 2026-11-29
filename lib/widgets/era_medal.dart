@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../core/app_language.dart';
 
 /// The medal for beating an era's boss: a pixel-art gold disc with the era's number
 /// on it and a red ribbon beneath. Drawn in code (20 x 22 squares), so it is sharp at
@@ -19,7 +20,7 @@ class EraMedal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Medalya ng Panahon $number',
+      label: TF('Medalya ng Panahon {number}', {'number': number}),
       child: ExcludeSemantics(
         child: SizedBox(
           width: width,

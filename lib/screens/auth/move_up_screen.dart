@@ -13,6 +13,7 @@ import '../../widgets/pixel_icon.dart';
 import '../../widgets/qr_scan_panel.dart';
 import 'auth_widgets.dart';
 import 'welcome_screen.dart' show firstNameOf;
+import '../../core/app_language.dart';
 
 /// What this screen needs from the sign-in screen: the sign-in that was refused because the
 /// class has ended. Kept in memory only (it goes through the router, nothing is saved), and
@@ -31,8 +32,8 @@ class MoveUpArgs {
 }
 
 /// Shown on the sign-in screen after "I don't have a code".
-const String askTeacherForNewCode =
-    'Itanong sa teacher mo ang bagong class code. Pag meron ka na, mag-login ulit.';
+String askTeacherForNewCode =
+    T('Itanong sa teacher mo ang bagong class code. Pag meron ka na, mag-login ulit.');
 
 /// Asks the server about a class code. Throws a message that is ready to show.
 Future<ClassInfo> lookUpClass(String classCode) =>
@@ -102,7 +103,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
     if (_busy) return;
     final code = _code.text.trim().toUpperCase();
     if (code.isEmpty) {
-      setState(() => _error = 'I-type ang bagong class code.');
+      setState(() => _error = T('I-type ang bagong class code.'));
       return;
     }
     setState(() {
@@ -122,7 +123,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = e is String ? e : 'May problema. Subukan ulit.';
+        _error = e is String ? e : T('May problema. Subukan ulit.');
       });
     }
   }
@@ -166,7 +167,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'May problema. Subukan ulit.';
+        _error = T('May problema. Subukan ulit.');
         _phase = _Phase.confirm;
       });
     }
@@ -215,12 +216,12 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
 
   String get _say => switch (_phase) {
         _Phase.code => _busy
-            ? 'Sandali lang, hinahanap ko…'
-            : 'Dala mo pa rin ang points at progress mo!',
+            ? T('Sandali lang, hinahanap ko…')
+            : T('Dala mo pa rin ang points at progress mo!'),
         _Phase.confirm =>
-          _busy ? 'Sandali lang, lilipat na tayo…' : 'Tingnan mo kung tama.',
-        _Phase.sessionActive => 'Sandali lang!',
-        _Phase.welcome => 'Tuloy ang laro!',
+          _busy ? T('Sandali lang, lilipat na tayo…') : T('Tingnan mo kung tama.'),
+        _Phase.sessionActive => T('Sandali lang!'),
+        _Phase.welcome => T('Tuloy ang laro!'),
       };
 
   @override
@@ -252,7 +253,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
                     child: MenuChip(
                       key: MoveUpScreen.backKey,
                       icon: PixelGlyph.back,
-                      tooltip: 'Bumalik',
+                      tooltip: T('Bumalik'),
                       onTap: _back,
                     ),
                   ),
@@ -322,10 +323,9 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
     ].join(' ');
     final hi = name.isEmpty ? 'Hi!' : 'Hi $name!';
     final ended = from.isEmpty
-        ? 'Tapos na ang klase mo.'
-        : 'Tapos na ang klase mo na $from.';
-    return '$hi $ended I-type ang bago mong class code para dala mo pa rin '
-        'ang points at progress mo.';
+        ? T('Tapos na ang klase mo.')
+        : TF('Tapos na ang klase mo na {from}.', {'from': from});
+    return TF('{hi} {ended} I-type ang bago mong class code para dala mo pa rin ang points at progress mo.', {'hi': hi, 'ended': ended});
   }
 
   /// Step 1: the new class code.
@@ -334,7 +334,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title('Tapos na ang klase mo.'),
+        _title(T('Tapos na ang klase mo.')),
         const SizedBox(height: 8),
         Text(
           _endedLine(),
@@ -356,7 +356,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
           action: TextInputAction.done,
           trailing: IconButton(
             key: MoveUpScreen.scanKey,
-            tooltip: 'I-scan ang QR',
+            tooltip: T('I-scan ang QR'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 44, height: 44),
             icon: const Icon(Icons.qr_code_scanner,
@@ -372,13 +372,13 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
         if (_error != null)
           AuthError(_error!)
         else
-          const AuthHelp('Ibibigay ito ng teacher mo, o i-scan ang QR.'),
+          AuthHelp(T('Ibibigay ito ng teacher mo, o i-scan ang QR.')),
         const SizedBox(height: 12),
         _busy
-            ? const AuthBusyButton(label: 'HINAHANAP…')
+            ? AuthBusyButton(label: T('HINAHANAP…'))
             : GameButton(
                 key: MoveUpScreen.goKey,
-                label: 'TULOY',
+                label: T('TULOY'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: _lookup,
@@ -386,7 +386,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
         const SizedBox(height: 12),
         GameButton(
           key: MoveUpScreen.noCodeKey,
-          label: 'WALA AKONG CODE',
+          label: T('WALA AKONG CODE'),
           fontSize: 12,
           minHeight: 44,
           width: double.infinity,
@@ -404,17 +404,17 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title('Ito ba ang klase mo?'),
+        _title(T('Ito ba ang klase mo?')),
         const SizedBox(height: 10),
         if (found != null)
           _ClassCard(key: MoveUpScreen.classCardKey, info: found),
         const SizedBox(height: 12),
         if (_error != null) ...[AuthError(_error!), const SizedBox(height: 12)],
         _busy
-            ? const AuthBusyButton(label: 'LILIPAT…')
+            ? AuthBusyButton(label: T('LILIPAT…'))
             : GameButton(
                 key: MoveUpScreen.yesKey,
-                label: 'OO, ITO ANG KLASE KO',
+                label: T('OO, ITO ANG KLASE KO'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: _move,
@@ -422,7 +422,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
         const SizedBox(height: 12),
         GameButton(
           key: MoveUpScreen.noKey,
-          label: 'HINDI, BUMALIK',
+          label: T('HINDI, BUMALIK'),
           fontSize: 12,
           minHeight: 44,
           width: double.infinity,
@@ -439,16 +439,15 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title('Gamit na ang account mo sa ibang device.'),
+        _title(T('Gamit na ang account mo sa ibang device.')),
         const SizedBox(height: 12),
-        const AuthHelp('Isang device lang ang puwede sa isang account. '
-            'Kung ituloy mo rito, ma-lo-logout ang kabilang device.'),
+        AuthHelp(T('Isang device lang ang puwede sa isang account. Kung ituloy mo rito, ma-lo-logout ang kabilang device.')),
         const SizedBox(height: 14),
         _busy
-            ? const AuthBusyButton(label: 'SANDALI LANG…')
+            ? AuthBusyButton(label: T('SANDALI LANG…'))
             : GameButton(
                 key: MoveUpScreen.sessionGoOnKey,
-                label: 'ITULOY DITO',
+                label: T('ITULOY DITO'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: () => _move(takeOver: true),
@@ -456,7 +455,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
         const SizedBox(height: 14),
         GameButton(
           key: MoveUpScreen.sessionCancelKey,
-          label: 'HUWAG NA',
+          label: T('HUWAG NA'),
           fontSize: 13,
           width: double.infinity,
           color: AppColors.surface,
@@ -487,8 +486,8 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
             Expanded(
               child: Text(
                 section.isEmpty
-                    ? 'Welcome sa bagong klase!'
-                    : 'Welcome sa $section!',
+                    ? T('Welcome sa bagong klase!')
+                    : TF('Welcome sa {section}!', {'section': section}),
                 key: MoveUpScreen.welcomeKey,
                 style: GoogleFonts.poppins(
                   fontSize: 21,
@@ -501,7 +500,7 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        const AuthHelp('Dala mo pa rin ang lahat ng nakuha mo:'),
+        AuthHelp(T('Dala mo pa rin ang lahat ng nakuha mo:')),
         const SizedBox(height: 10),
         if (student != null)
           Row(
@@ -523,18 +522,17 @@ class _MoveUpScreenState extends ConsumerState<MoveUpScreen> {
           ),
         if (usernameChanged) ...[
           const SizedBox(height: 12),
-          AuthReadout(label: 'BAGO ANG USERNAME MO', value: student.username),
+          AuthReadout(label: T('BAGO ANG USERNAME MO'), value: student.username),
           const SizedBox(height: 6),
-          const AuthHelp(
-            'May kapareho ka ng username sa bagong klase, kaya dinagdagan ng numero. '
-            'Ito na ang gamitin mo sa susunod na login.',
+          AuthHelp(
+            T('May kapareho ka ng username sa bagong klase, kaya dinagdagan ng numero. Ito na ang gamitin mo sa susunod na login.'),
             good: true,
           ),
         ],
         const SizedBox(height: 14),
         GameButton(
           key: MoveUpScreen.startKey,
-          label: 'TULOY',
+          label: T('TULOY'),
           fontSize: 13,
           width: double.infinity,
           onPressed: _start,

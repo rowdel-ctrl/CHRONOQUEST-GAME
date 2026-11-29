@@ -3,7 +3,71 @@
 > **Chat nickname: GAME.** This file is for the game app only (`CHRONO-GAMEAPP`). The board that shows all three chats is `../HANDOFF.md`. Dashboard: `../CHRONO-DASHBOARD/HANDOFF.md`. Landing page: `../CHRONO-LANDING/HANDOFF.md`.
 > At the end of a session add a dated entry at the top (automatically, without asking). Keep the newest entry under one page. Keep this file under about 400 lines: when it grows past that, move the oldest entries in full to `docs/handoff-archive/` and leave a one-line pointer under "Older entries" at the bottom.
 
-**Date:** 2026-11-29 (newest, latest: BUILT student + TEST 1.19.2, versionCode 2257, COMMITTED and pushed 9dd389a (game branch feat/maria-clara-artifacts): the real cause of "levels did not come back" fixed; full suite 2,346 pass; not on a phone)
+**Date:** 2026-11-29 (newest, latest: BUILT student 1.19.6, versionCode 2258, INSTALLED on the user's phone; UNCOMMITTED; pause menu layout changed)
+**From:** Claude Haiku 5.5
+- **User said "I dont like the layout of the pause menu".** Asked which layout (one question with three previews); the user chose "Big buttons stacked". `lib/game/overlays/pause_overlay.dart`: the four buttons are now a column of rows (icon, then the word, 236 wide, 46 high, 8 gap), CONTINUE in gold on top, then SETTINGS, RETRY, QUIT. The old round-button classes are gone. The title stays. Tests in `test/game/pause_screen_test.dart` now check the top-to-bottom order and the shared left edge (the labels in tests stay Tagalog: ITULOY, ULITIN, UMALIS). Full suite 2,364 pass. Checked on the phone: looks right, CONTINUE resumes the level.
+- **Not done:** commit (say PPP), the other screens not yet seen on the phone (see 1.19.5 entry).
+
+**Date:** 2026-11-29 (before: BUILT student 1.19.5, versionCode 2258, INSTALLED on the user's phone 22101316G; UNCOMMITTED; checked screen by screen on the phone in English)
+**From:** Claude Sonnet 5.5
+- **User said "use my [phone] and check all the screens".** The phone allows taps over adb (this one; the earlier phone did not). Walked the app in Guest mode (nothing sent to a server): language screen, sign-in first screen, new-student step, guest card, hero, profile, codex, badges, shop, settings, sound, controls, book shelf, open book, level map, lesson card, level splash, in-level HUD, pause, level failed, GO HOME. Screenshots were read one by one.
+- **Fixed from the phone check (first scan missed ~350 more strings; the scan filter was too strict):** sign-in steps and hints, change/forgot password, move-up, username screen, lesson card labels (READING TIME, START!, TEXT SIZE ...), shop (HEARTS, descriptions, "Need 30"), leaderboard tabs (MY CLASS, OUR SCHOOL), profile counters, codex counter, badges (names, rules, units, sections, metals; now translated when SHOWN through `BadgeFamily.displayName/displayRule/displayShelfName/displayUnit`, with `vars` for era and grade), era blurbs, book "Next: level N", tagline (HISTORY OF THE PHILIPPINES), fact ticker, QR camera panel, update card, guest card, in-level screen-reader labels, question explanation labels. `TF` templates for texts with values. Tests that read `.name` of a badge now read `displayName`.
+- **User asked: failed screen with no hearts.** `level_failed_screen.dart`: with no hearts the big gold button is "PUNTA SA HOME" / GO HOME (goes to /character-selection, key `homeKey`), the title is "WALA NANG PUSO" / OUT OF HEARTS, the retry button is NOT shown. With hearts nothing changes. Verified on the phone.
+- **User asked: pause menu layout.** `pause_overlay.dart`: every button now sits in the same 92x92 slot, so the four words (SETTINGS, CONTINUE, RETRY, QUIT) share one line; labels a bit bigger (10.5, brighter); even spacing; the row scales down on a narrow screen. Verified on the phone.
+- **Guard test:** `test/core/app_language_table_test.dart` scans lib for every `T('...')` / `TF('...')` and fails if the English table has no entry; it also checks the {marks} match. (I had forgotten two entries; this stops it.) Table is `_en` in `lib/core/app_language.dart`, exposed as `englishTableForTesting`.
+- **Still Tagalog in English mode (known):** the HELP slideshow (tutorial_content.dart, tutorial_scenes.dart: the user dislikes it and wants it replaced by the tour), the background history reader (background_history_screen.dart, 48 strings), the lesson and story text itself, facts ("Did you know?" text), era names, boss names, level-complete and era-complete screens, the artifact question card and the boss question card were not reached on the phone, the shield / 50-50 power-up toasts.
+- **Not seen on the phone:** question card, level complete, era complete, boss fight, cave, bonus round, login after typing, forgot password, move-up, change password.
+- **Tests:** full suite 2,364 pass (before the last tiny table entry the suite ran 2,364; core tests rerun after). Analyze: no errors.
+- **Versions in this session:** 1.19.3 (language), 1.19.4 (translations, pause, failed), 1.19.5 (home button width, missing table entries). All same versionCode 2258 (no commit between; Android allowed -r). Next commit will raise it.
+- **Not done:** commit (say PPP), tell LANDING (nothing sent; 1.19.2 is the last on the board), the 12 untouched screens above.
+
+**Date:** 2026-11-29 (before: BUILT student 1.19.3, versionCode 2258, INSTALLED on the user's phone (model 22101316G) over 1.19.1; UNCOMMITTED; not yet tested in English)
+**From:** Claude Haiku 5.5
+- **User said "build and install".** pubspec 1.19.3+46, appVersion 1.19.3. Student `build/app/outputs/flutter-apk/ChronoQuest-1.19.3-all.apk` (aapt: com.chronoquest.chronoquest, 1.19.3, arm64-v8a, armeabi-v7a, x86_64). Installed with `adb install -r` (Success; the same signing key, so progress should be kept; NOT yet confirmed on the phone).
+- **Seen on the phone:** the first-launch screen "Piliin ang wika" with TAGALOG and ENGLISH. The ENGLISH button was NOT tapped (the phone blocks remote taps). Next: the user taps ENGLISH, then the English sign-in and menus are checked on the phone.
+- **Logs:** no ChronoQuest crash after the install (the only crash is from another app, GCash).
+- **Not done:** commit (say PPP), tour (not started; the user asked whether to build it now, the answer was "not yet": phone check first, then the script and mockup, then build).
+
+**Date:** 2026-11-29 (before: LANGUAGE steps 2 and 3 FINISHED IN THE CODE, UNCOMMITTED, NOT BUILT as an APK; full suite passes in Tagalog)
+**From:** Claude Haiku 5.5
+- **User said "Do it now", then "finish them first"** (no phone connected). Questions and lessons stay Tagalog.
+- **How it works:** `lib/core/app_language.dart`: one table (Tagalog text as the key, English as the value). `T('...')` returns the English when the student chose English, otherwise the Tagalog as written. `TF('... {name}', {...})` does the same for texts with values. `AppLanguage.current` is the language now. Starts in English under `flutter test --dart-define=CQ_LANG=en` (a test switch, off by default).
+- **Rewritten:** about 230 on-screen strings in ~40 files (screens, widgets, game overlays), including the codex screen, the split sentences (gate, locked era book, sign-in replaced/logged-out notes) and the value texts through TF. `const` removed where a widget now calls T.
+- **Choosing:** `lib/providers/language_provider.dart` (LanguageNotifier, saved with `StorageService.setLanguage`, key `app_language`, kept across logout). First launch: the router sends a student with no saved choice to `/language` (`screens/auth/language_screen.dart`, TAGALOG / ENGLISH). Settings: a "Wika" tile toggles it. `app.dart` keys the MaterialApp by language so the whole app rebuilds (no stale text).
+- **English fit check:** test/screens/english_fit_test.dart (6): the language screen and the first sign-in screen, plus joining the class, at 732x320, 640x360 and 400x700, English, no layout errors. All pass. NOT covered: hero selection, settings, shop, level screens, HUD, pause, profile, book shelf. Those tests look for Tagalog words, so they fail in English and stop early (115 fail in English; no overflow reported before they stopped). A real phone check is still needed.
+- **Still Tagalog on purpose:** questions, lessons, facts, history text, the story screen body, era titles, boss names.
+- **Known flake:** coin_pickup_test (Hive "box already closed" in a teardown) failed once in a full run, passes alone.
+- **Not done:** commit (say PPP), build (say "build apk"; would be 1.19.3), tell LANDING. Not on a phone.
+
+**Date:** 2026-11-29 (before: LANGUAGE PLAN, step 1 inventory only; no code changed)
+**From:** Claude Haiku 5.5
+- **User decided:** menus and buttons in BOTH languages (Tagalog and English), a first-launch pick plus a toggle in Settings. Questions and lessons stay Tagalog. Era titles, boss names and the brand stay as they are.
+- **Done:** every on-screen string found (281 unique, from screens, widgets, game overlays; questions, lessons, history and codex excluded). Published for review: https://claude.ai/artifact/PvGM9moZHKXjhQ2aG3k7vV (198 to translate with the English proposed, 26 already English, 50 keep as is, 7 to check because the text is cut across lines in the code: 36, 38, 114, 229, 230, 262, 272).
+- **Found:** the game has NO localization set up (no flutter_localizations, no intl, no ARB files). Strings are written inside the code.
+- **Next (not started, waits for the user to approve the English list):** step 2, move the strings to a Tagalog and an English table with one key each; step 3, the language pick and toggle; then test every screen in both languages at 732x320, 640x360 and 400x700 (English is longer).
+- **Not done:** no commit, no build.
+
+**Date:** 2026-11-29 (before: PLANNING ONLY, interactive game tour; no code changed)
+**From:** Claude Haiku 5.5
+- **User asked:** check and list every feature, button and label a student needs, then plan an interactive in-game tour.
+- **What already exists:** a 6-page slideshow (`lib/screens/tutorial/tutorial_content.dart`, `tutorial_scenes.dart`, `tutorial_screen.dart`): ANG MGA BUTTON, ARTIFACT AT GATE, KAALAMAN ANG LAKAS MO, ALAGAAN ANG PUSO, COINS AT POWER-UP, BOSS SA DULO. Shown once before the first level (`level_select_screen.dart:90`, flag `has_seen_tutorial` in StorageService, kept across logout, so it is per PHONE: a second student on the same phone never sees it). Replay: the PAANO button on the hero screen (`character_selection_screen.dart:1029`).
+- **Gaps in the slideshow (against the code):** a boss wrong answer costs a heart when the attack lands (quiz_handler.dart:77), the slideshow only says "uulitin lang"; a timed-out question costs a heart (answer_point_handler.dart:150), not taught; the Kaalaman streak bonus (+1) is not taught; the golden artifact bonus portal is not taught; cave pipes (levels 2, 4, 6, 8, 9 in pre-colonial, and most eras) are not taught; hero unlock by coins and the book chain are not taught; the lesson card's reading timer is not taught.
+- **Numbers checked in code:** hearts max 5, regen 1 minute (constants.dart:151-152); Kaalaman max 10, attack costs 1, correct artifact +2, boss starts at 10 (combat_constants.dart:17-33, 235).
+- **Plan notes:** the tour must NOT use guest mode (`startGuest` calls `clearAll`, which wipes the phone's saved progress). Use a practice room that blocks every save (levels, results, coins, hearts, Kaalaman). Per-student "tour seen" flag instead of the per-phone one. Test sizes 732x320, 640x360, 400x700.
+- **Not done:** the script and mockup need a phone (none connected now) or an emulator. No commit, no build.
+
+**Date:** 2026-11-29 (before: STRICTER STUDENT NAMES in the game, UNCOMMITTED, NOT BUILT; server rule still to mirror, see the board; full suite 2,349 pass)
+**From:** Claude Haiku 5.5
+- **User asked:** the student names should be strict so random letters are not accepted.
+- **Before:** the game (and the server's `cleanStudentName`) only checked letters, at least two letters and 30 at most. `asdf qwer` passed.
+- **Now (`lib/utils/person_name.dart`, `_looksTyped`):** a name is refused, with "Parang hindi totoong pangalan. I-type ang tunay mong pangalan.", when a word (split at space, hyphen, apostrophe, period) has (a) no vowel, a single letter (an initial) and jr/sr/ng excepted; (b) three of one letter in a row; (c) five consonants in a row; (d) four keys in a row on the keyboard (asdf, qwer, zxcv ...), either direction. Three keys are NOT enough: "ert" is in Albert and Gertrude.
+- **Checked against real names:** Albert, Herbert, Gertrude, Bertha, Alberto, Christopher, Kristine, Aaron Ng, Lyn Yu, Ryan Jr., Juan Sr, J. Cruz, Mary Jane De Guzman, Peña, O'Brien, Jo-Ann. Tests in `test/utils/person_name_test.dart`.
+- **Found while testing:** "Ng" (common Chinese-Filipino surname) has no vowel; it is in the allowed list.
+- **Not enforced yet on the server:** the game check is on the screen only. A learner who joins through an older game or the API can still send random letters until the DASHBOARD mirrors the rule in `CBACK/src/utils/studentNames.js` (board request row added). The server message is also still English.
+- **Existing students are NOT affected:** only new "Bago ako" joins are checked; sign-in uses the username.
+- **Not done:** commit (say PPP), build (say "build apk"; would be 1.19.3). Not on a phone.
+
+**Date:** 2026-11-29 (before: BUILT student + TEST 1.19.2, versionCode 2257, COMMITTED and pushed 9dd389a (game branch feat/maria-clara-artifacts): the real cause of "levels did not come back" fixed; full suite 2,346 pass; not on a phone)
 **From:** Claude Sonnet 5.5
 - **User report:** after installing 1.19.1 the levels still did not come back (era 1 at 0/10, books locked, 960 points).
 - **DASHBOARD looked it up read-only on live (answer is on the board):** the server HOLDS all 22 results of yuanwilsonfuerte (era 1 levels 1 to 10, Spanish 1 to 5, nationalism 1 to 6), most at 10 to 40 %. `GET /student/era-progress` lists only levels at 60 % and up, so it gave pre-colonial [10] and spanish [5] and nothing else. The server data is fine; the dashboard needs no change.

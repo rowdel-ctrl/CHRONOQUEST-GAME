@@ -8,6 +8,7 @@ import '../../widgets/game_ui.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 String _formatCountdown(Duration d) {
   final minutes = d.inMinutes;
@@ -17,7 +18,8 @@ String _formatCountdown(Duration d) {
 
 /// A level lost: the hero, hurt, in red light; "SUBUKAN ULIT!", the hearts that are
 /// left, and three buttons: ULIT (gold, the big one), the shop and the way back,
-/// both as icons. With no hearts left ULIT waits and a small clock says how long.
+/// both as icons. With no hearts left the gold button is "PUNTA SA HOME" (a retry could not
+/// start) and a small clock says how long until the next heart.
 class LevelFailedScreen extends ConsumerWidget {
   final String eraId;
   final int level;
@@ -28,6 +30,7 @@ class LevelFailedScreen extends ConsumerWidget {
   });
 
   static const retryKey = Key('level_failed_retry');
+  static const homeKey = Key('level_failed_home');
   static const shopKey = Key('level_failed_shop');
   static const backKey = Key('level_failed_back');
   static const heartsKey = Key('level_failed_hearts');
@@ -59,7 +62,8 @@ class LevelFailedScreen extends ConsumerWidget {
           wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Text(
-          'SUBUKAN ULIT!',
+          // "Try again" is not true with no hearts: say what happened instead.
+          hasHearts ? T('SUBUKAN ULIT!') : T('WALA NANG PUSO'),
           style: GoogleFonts.poppins(
             fontSize: 28,
             height: 1.15,
@@ -113,28 +117,37 @@ class LevelFailedScreen extends ConsumerWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Retry is disabled once the hearts pool is empty, until one regenerates.
-            GameButton(
-              key: retryKey,
-              label: 'ULIT',
-              icon: Icons.refresh,
-              width: 170,
-              onPressed:
-                  hasHearts ? () => context.go('/game/$eraId/$level') : null,
-            ),
+            // With no hearts left a retry cannot start, so the big button takes the student
+            // home instead of showing a button that does nothing.
+            if (hasHearts)
+              GameButton(
+                key: retryKey,
+                label: T('ULIT'),
+                icon: Icons.refresh,
+                width: 170,
+                onPressed: () => context.go('/game/$eraId/$level'),
+              )
+            else
+              GameButton(
+                key: homeKey,
+                label: T('PUNTA SA HOME'),
+                icon: Icons.home_rounded,
+                width: 210,
+                onPressed: () => context.go('/character-selection'),
+              ),
             const SizedBox(width: 10),
             // Out of hearts, or short of a power-up: the shop.
             MenuChip(
               key: shopKey,
               icon: PixelGlyph.cart,
-              tooltip: 'Tindahan',
+              tooltip: T('Tindahan'),
               onTap: () => context.push('/shop'),
             ),
             const SizedBox(width: 6),
             MenuChip(
               key: backKey,
               icon: PixelGlyph.back,
-              tooltip: 'Bumalik',
+              tooltip: T('Bumalik'),
               onTap: () => context.go('/level-select/$eraId'),
             ),
           ],

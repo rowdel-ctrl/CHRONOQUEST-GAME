@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/bonus_constants.dart';
 import '../../widgets/pixel_icon.dart';
 import '../bonus/bonus_game.dart';
+import '../../core/app_language.dart';
 
 /// The colours of the bonus round: deep violet and gold.
 class BonusColors {
@@ -96,7 +97,7 @@ class BonusHudWidget extends StatelessWidget {
                       const SizedBox(width: 10),
                       Semantics(
                         button: true,
-                        label: 'I-pause ang bonus',
+                        label: T('I-pause ang bonus'),
                         child: GestureDetector(
                           key: pauseKey,
                           onTap: onPause,
@@ -139,7 +140,7 @@ class _Ribbon extends StatelessWidget {
         child: CustomPaint(
           painter: _RibbonPainter(),
           child: Center(
-            child: Text('BONUS',
+            child: Text(T('BONUS'),
                 style: bonusText(20,
                     color: const Color(0xFF3A1A00),
                     weight: FontWeight.w900,
@@ -332,7 +333,7 @@ class _NoHeartsChip extends StatelessWidget {
           children: [
             const Icon(Icons.favorite, color: Color(0xFFE8433A), size: 16),
             const SizedBox(width: 6),
-            Text('Walang mawawalang puso',
+            Text(T('Walang mawawalang puso'),
                 style: bonusText(12,
                     color: BonusColors.goldLight,
                     weight: FontWeight.w600,
@@ -382,7 +383,7 @@ class _BonusBannerState extends State<BonusBanner>
               child: Transform.scale(
                 scale: pop.toDouble(),
                 child: Text(
-                  'BONUS ROUND!',
+                  T('BONUS ROUND!'),
                   style: bonusText(46,
                           color: BonusColors.coin,
                           weight: FontWeight.w900,
@@ -437,14 +438,14 @@ class BonusPauseWidget extends StatelessWidget {
                     children: [
                       _PauseButton(
                         key: playKey,
-                        label: 'ITULOY',
+                        label: T('ITULOY'),
                         icon: Icons.play_arrow_rounded,
                         onTap: onResume,
                       ),
                       const SizedBox(width: 22),
                       _PauseButton(
                         key: leaveKey,
-                        label: 'LUMABAS',
+                        label: T('LUMABAS'),
                         icon: Icons.logout_rounded,
                         onTap: onLeave,
                       ),
@@ -454,7 +455,7 @@ class BonusPauseWidget extends StatelessWidget {
                   ListenableBuilder(
                     listenable: game,
                     builder: (context, _) => Text(
-                      'Kung lalabas ka, makukuha mo ang ${game.counter} coins.',
+                      TF('Kung lalabas ka, makukuha mo ang {n} coins.', {'n': game.counter}),
                       style: bonusText(13,
                           color: BonusColors.goldLight,
                           weight: FontWeight.w500),

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/constants.dart';
 import 'pixel_icon.dart';
 import 'update_card.dart';
+import '../core/app_language.dart';
 
 /// "Play as a guest?": what a guest gets, asked once before starting. Shown by
 /// [showGuestConfirm]; answers true for MAGLARO.
@@ -10,8 +11,8 @@ class GuestConfirmCard extends StatelessWidget {
   const GuestConfirmCard({super.key});
 
   static const Key cardKey = Key('guest_confirm');
-  static const Key playKey = Key('guest_confirm_play');
-  static const Key backKey = Key('guest_confirm_back');
+  static Key playKey = Key('guest_confirm_play');
+  static Key backKey = Key('guest_confirm_back');
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +20,20 @@ class GuestConfirmCard extends StatelessWidget {
       key: cardKey,
       ribbon: 'GUEST',
       title: 'Play as a guest?',
-      heading: 'ANO ANG MAKUKUHA MO',
-      lines: const [
-        'Unang panahon lang: Sinaunang Pilipinas',
-        'Hindi ito makikita ng teacher mo',
-        'Sa phone na ito lang ang coins at progress',
+      heading: T('ANO ANG MAKUKUHA MO'),
+      lines: [
+        T('Unang panahon lang: Sinaunang Pilipinas'),
+        T('Hindi ito makikita ng teacher mo'),
+        T('Sa phone na ito lang ang coins at progress'),
       ],
       buttons: [
         Expanded(
           flex: 3,
           child: GoldButton(
             key: playKey,
-            label: 'MAGLARO',
+            label: T('MAGLARO'),
             icon: null,
-            semanticLabel: 'Maglaro bilang guest',
+            semanticLabel: T('Maglaro bilang guest'),
             onTap: () => Navigator.of(context).pop(true),
           ),
         ),
@@ -41,8 +42,8 @@ class GuestConfirmCard extends StatelessWidget {
           flex: 2,
           child: WoodButton(
             key: backKey,
-            label: 'BUMALIK',
-            semanticLabel: 'Bumalik',
+            label: T('BUMALIK'),
+            semanticLabel: T('Bumalik'),
             onTap: () => Navigator.of(context).pop(false),
           ),
         ),
@@ -102,8 +103,8 @@ class GuestExitCard extends StatelessWidget {
           flex: 2,
           child: WoodButton(
             key: cancelKey,
-            label: 'CANCEL',
-            semanticLabel: 'Cancel',
+            label: T('CANCEL'),
+            semanticLabel: T('Cancel'),
             onTap: () => Navigator.of(context).pop(false),
           ),
         ),
@@ -158,17 +159,17 @@ class GuestDoneCard extends StatelessWidget {
                 child: _GuestPanel(
                   key: cardKey,
                   ribbon: 'TAPOS NA!',
-                  title: 'Tapos mo na ang Guest preview',
+                  title: T('Tapos mo na ang Guest preview'),
                   body:
-                      'Gusto mo ng buong laro? Mag-sign in gamit ang class code ng teacher mo.',
+                      T('Gusto mo ng buong laro? Mag-sign in gamit ang class code ng teacher mo.'),
                   buttons: [
                     Expanded(
                       flex: 3,
                       child: GoldButton(
                         key: signInKey,
-                        label: 'MAG-SIGN IN',
+                        label: T('MAG-SIGN IN'),
                         icon: null,
-                        semanticLabel: 'Mag-sign in',
+                        semanticLabel: T('Mag-sign in'),
                         onTap: onSignIn,
                       ),
                     ),
@@ -177,8 +178,8 @@ class GuestDoneCard extends StatelessWidget {
                       flex: 2,
                       child: WoodButton(
                         key: againKey,
-                        label: 'LARO ULIT',
-                        semanticLabel: 'Maglaro ulit bilang guest',
+                        label: T('LARO ULIT'),
+                        semanticLabel: T('Maglaro ulit bilang guest'),
                         onTap: onPlayAgain,
                       ),
                     ),
@@ -265,7 +266,7 @@ class GuestTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Naglalaro bilang guest',
+      label: T('Naglalaro bilang guest'),
       excludeSemantics: true,
       child: Padding(
         key: tagKey,

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/constants.dart';
 import '../services/session_replaced.dart';
 import 'game_ui.dart';
+import '../core/app_language.dart';
 
 /// Puts the "your account is open on another device" notice over everything while
 /// [SessionReplaced.notifier] is true, or "your login ended" while [SessionReplaced.endedNotifier]
@@ -64,8 +65,8 @@ class SessionReplacedGate extends StatelessWidget {
                         children: [
                           Text(
                             replaced
-                                ? 'Ginamit ang account mo sa ibang device'
-                                : 'Tapos na ang login mo',
+                                ? T('Ginamit ang account mo sa ibang device')
+                                : T('Tapos na ang login mo'),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 15,
@@ -77,10 +78,8 @@ class SessionReplacedGate extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             replaced
-                                ? 'Isang device lang ang puwede sa isang account. Para hindi '
-                                    'magkagulo ang progress, coins at power-ups mo, na-logout ka na rito.'
-                                : 'Hindi na makilala ng server ang login na ito (matagal na ito, o nabura na '
-                                    'ang account). Mag-login ulit para ma-save ang progress mo.',
+                                ? T('Isang device lang ang puwede sa isang account. Para hindi magkagulo ang progress, coins at power-ups mo, na-logout ka na rito.')
+                                : T('Hindi na makilala ng server ang login na ito (matagal na ito, o nabura na ang account). Mag-login ulit para ma-save ang progress mo.'),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 12.5,
@@ -91,7 +90,7 @@ class SessionReplacedGate extends StatelessWidget {
                           const SizedBox(height: 14),
                           GameButton(
                             key: buttonKey,
-                            label: 'BUMALIK SA LOGIN',
+                            label: T('BUMALIK SA LOGIN'),
                             fontSize: 12,
                             width: double.infinity,
                             onPressed: () async {

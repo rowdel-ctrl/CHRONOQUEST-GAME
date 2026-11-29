@@ -7,6 +7,7 @@ import '../../services/api_service.dart';
 import '../../services/storage_service.dart';
 import '../../widgets/game_ui.dart';
 import 'auth_widgets.dart';
+import '../../core/app_language.dart';
 
 /// Saves the new password on the server, then remembers on the phone that it was
 /// changed. Throws a message that is ready to show.
@@ -67,7 +68,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _error =
-            e is String ? e : 'Hindi ma-save ang password. Subukan ulit.');
+            e is String ? e : T('Hindi ma-save ang password. Subukan ulit.'));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -78,23 +79,23 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 560;
     final say = _error != null
-        ? 'Hindi pa na-save. Subukan ulit.'
+        ? T('Hindi pa na-save. Subukan ulit.')
         : _ready
-            ? 'Ayos! Handa ka na.'
+            ? T('Ayos! Handa ka na.')
             : _new.text.isNotEmpty && _confirm.text.isNotEmpty && !_matches
-                ? 'Halos tama na! Dapat pareho ang dalawa.'
-                : 'Gumawa ng sarili mong password. Ikaw lang ang dapat makaalam.';
+                ? T('Halos tama na! Dapat pareho ang dalawa.')
+                : T('Gumawa ng sarili mong password. Ikaw lang ang dapat makaalam.');
 
     final form = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('BAGONG PASSWORD', gold: true),
+        _label(T('BAGONG PASSWORD'), gold: true),
         const SizedBox(height: 5),
         AuthField(
           key: ChangePasswordScreen.newKey,
           controller: _new,
-          hint: '6 o higit pa',
+          hint: T('6 o higit pa'),
           password: true,
           autofocus: true,
           height: 52,
@@ -104,12 +105,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           onChanged: (_) => _typed(),
         ),
         const SizedBox(height: 14),
-        _label('ULITIN ANG PASSWORD'),
+        _label(T('ULITIN ANG PASSWORD')),
         const SizedBox(height: 5),
         AuthField(
           key: ChangePasswordScreen.confirmKey,
           controller: _confirm,
-          hint: 'Ulitin ang password',
+          hint: T('Ulitin ang password'),
           password: true,
           height: 52,
           action: TextInputAction.done,
@@ -125,19 +126,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         if (_error != null)
           AuthError(_error!)
         else if (_ready)
-          const AuthHelp('✓ 6 o higit pang character   ✓ Pareho na', good: true)
+          AuthHelp(T('✓ 6 o higit pang character   ✓ Pareho na'), good: true)
         else if (_confirm.text.isNotEmpty && !_matches && _longEnough)
-          const AuthHelp('Hindi pareho ang dalawa.', good: false)
+          AuthHelp(T('Hindi pareho ang dalawa.'), good: false)
         else
           AuthHelp(_longEnough
               ? '✓ 6 o higit pang character'
-              : 'Kailangan mo ito bago maglaro. 6 o higit pang character.'),
+              : T('Kailangan mo ito bago maglaro. 6 o higit pang character.')),
         const SizedBox(height: 12),
         _loading
-            ? const AuthBusyButton(label: 'SINASAVE…')
+            ? AuthBusyButton(label: T('SINASAVE…'))
             : GameButton(
                 key: ChangePasswordScreen.saveKey,
-                label: 'I-SAVE AT TULOY',
+                label: T('I-SAVE AT TULOY'),
                 fontSize: 13,
                 width: double.infinity,
                 onPressed: _ready ? _submit : null,

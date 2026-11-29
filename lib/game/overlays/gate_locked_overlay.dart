@@ -4,6 +4,7 @@ import '../../core/constants.dart';
 import '../../widgets/game_ui.dart';
 import '../cave_handler.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 
 /// Shown when the student walks into the end gate with artifacts still
 /// unanswered.
@@ -34,7 +35,7 @@ class GateLockedOverlayWidget extends StatelessWidget {
                 Image.asset('assets/ui/lock_icon.png', width: 22, height: 22),
                 const SizedBox(width: 10),
                 Text(
-                  'LOCKED ANG GATE',
+                  T('LOCKED ANG GATE'),
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -47,13 +48,10 @@ class GateLockedOverlayWidget extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               game.pipeIsTheWay
-                  ? 'May 1 artifact pa: nasa ilalim ito! Pumasok sa pipe '
-                      'para makuha ito.'
+                  ? T('May 1 artifact pa: nasa ilalim ito! Pumasok sa pipe para makuha ito.')
               : remaining == 1
-                  ? 'May 1 artifact pang hindi mo nasasagot. Hanapin ito '
-                      'para makalabas.'
-                  : 'May $remaining artifact pang hindi mo nasasagot. '
-                      'Hanapin ang mga ito para makalabas.',
+                  ? T('May 1 artifact pang hindi mo nasasagot. Hanapin ito para makalabas.')
+                  : TF('May {remaining} artifact pang hindi mo nasasagot. Hanapin ang mga ito para makalabas.', {'remaining': remaining}),
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 13,
@@ -63,7 +61,7 @@ class GateLockedOverlayWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             GameButton(
-              label: 'SIGE',
+              label: T('SIGE'),
               width: 180,
               onPressed: game.dismissGateLockedNotice,
             ),

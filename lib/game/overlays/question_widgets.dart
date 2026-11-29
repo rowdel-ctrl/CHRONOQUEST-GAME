@@ -5,6 +5,7 @@ import '../../models/question.dart';
 import '../../widgets/game_ui.dart';
 import 'answer_feedback.dart';
 import 'question_layout.dart';
+import '../../core/app_language.dart';
 
 /// Seconds spent on the current question; turns red after 15 s.
 class TimerChip extends StatelessWidget {
@@ -146,8 +147,8 @@ class AnswerButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: picked
-          ? 'Sagot ${option.label}: ${option.text}. Piliin ulit para i-confirm.'
-          : 'Sagot ${option.label}: ${option.text}',
+          ? TF('Sagot {l}: {t}. Piliin ulit para i-confirm.', {'l': option.label, 't': option.text})
+          : TF('Sagot {l}: {t}', {'l': option.label, 't': option.text}),
       selected: selected || picked,
       child: GestureDetector(
         onTap: onTap,
@@ -233,12 +234,12 @@ class ExplanationPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.lightbulb_outline, size: 18, color: AppColors.accent),
               SizedBox(width: 6),
               Text(
-                'Paliwanag',
+                T('Paliwanag'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -251,7 +252,7 @@ class ExplanationPanel extends StatelessWidget {
           Text(
             question.explanation.isNotEmpty
                 ? question.explanation
-                : 'Ang tamang sagot ay ${question.correctAnswer}. ${question.correctText}',
+                : TF('Ang tamang sagot ay {a}. {t}', {'a': question.correctAnswer, 't': question.correctText}),
             style: TextStyle(
               fontSize: layout.explanationFontSize,
               color: AppColors.textPrimary,
@@ -260,7 +261,7 @@ class ExplanationPanel extends StatelessWidget {
           ),
           SizedBox(height: layout.explanationGap),
           GameButton(
-            label: 'SUSUNOD',
+            label: T('SUSUNOD'),
             fontSize: 11,
             minHeight: layout.buttonMinHeight,
             width: double.infinity,

@@ -1,3 +1,4 @@
+import '../core/app_language.dart';
 import '../core/constants.dart';
 
 /// Where a badge sits on the shelf.
@@ -43,6 +44,9 @@ class BadgeFamily {
   final bool keep;
   final List<BadgeStep> steps;
 
+  /// Values for the {marks} in [name], [shelfName] and [rule] (an era's name, a grade).
+  final Map<String, Object> vars;
+
   const BadgeFamily({
     required this.id,
     required this.name,
@@ -54,9 +58,16 @@ class BadgeFamily {
     this.honor = false,
     required this.keep,
     required this.steps,
+    this.vars = const {},
   }) : shelfName = shelfName ?? name;
 
   bool get tiered => steps.length > 1;
+
+  // What the student reads, in the language they chose. The fields above stay Tagalog.
+  String get displayName => TF(name, vars);
+  String get displayShelfName => TF(shelfName, vars);
+  String get displayRule => TF(rule, vars);
+  String get displayUnit => T(unit);
 }
 
 /// A badge a student has just earned.
@@ -70,13 +81,13 @@ class EarnedBadge {
 
   /// "Perpekto! · Pilak", or just the name for a badge with one level.
   String get title =>
-      family.tiered ? '${family.name} · ${metalName(step.metal)}' : family.name;
+      family.tiered ? '${family.displayName} · ${metalName(step.metal)}' : family.displayName;
 }
 
 String metalName(BadgeMetal m) => switch (m) {
-      BadgeMetal.tanso => 'Tanso',
-      BadgeMetal.pilak => 'Pilak',
-      BadgeMetal.ginto => 'Ginto',
+      BadgeMetal.tanso => T('Tanso'),
+      BadgeMetal.pilak => T('Pilak'),
+      BadgeMetal.ginto => T('Ginto'),
       BadgeMetal.era => '',
     };
 
@@ -152,7 +163,8 @@ final List<BadgeFamily> badgeFamilies = [
   for (final era in allEras)
     BadgeFamily(
       id: 'era:${era.id}',
-      name: 'Bayani ng ${era.name}',
+      name: 'Bayani ng {era}',
+      vars: {'era': era.name},
       shelfName: era.name,
       rule: 'Talunin ang boss ng panahong ito.',
       group: BadgeGroup.paglalakbay,
@@ -164,10 +176,10 @@ final List<BadgeFamily> badgeFamilies = [
   for (final grade in const [5, 6])
     BadgeFamily(
       id: 'champ:$grade',
-      name: 'Kampeon ng Grade $grade',
-      shelfName: 'Kampeon Grade $grade',
-      rule:
-          'Talunin ang boss ng lahat ng ${_erasOfGrade(grade).length} panahon ng Grade $grade.',
+      name: 'Kampeon ng Grade {grade}',
+      shelfName: 'Kampeon Grade {grade}',
+      vars: {'grade': grade, 'count': _erasOfGrade(grade).length},
+      rule: 'Talunin ang boss ng lahat ng {count} panahon ng Grade {grade}.',
       group: BadgeGroup.paglalakbay,
       glyph: 'trophy',
       unit: 'era',

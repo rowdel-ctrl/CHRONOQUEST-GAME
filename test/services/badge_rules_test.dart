@@ -81,8 +81,8 @@ void main() {
 
     test('an era badge is named for its era, a champion for its three eras', () {
       final spanish = badgeFamilies.firstWhere((f) => f.id == 'era:spanish');
-      expect(spanish.name, 'Bayani ng ${getEraById('spanish').name}');
-      expect(spanish.shelfName, getEraById('spanish').name);
+      expect(spanish.displayName, 'Bayani ng ${getEraById('spanish').name}');
+      expect(spanish.displayShelfName, getEraById('spanish').name);
       final champ5 = badgeFamilies.firstWhere((f) => f.id == 'champ:5');
       expect(champ5.steps.single.need, 3);
     });

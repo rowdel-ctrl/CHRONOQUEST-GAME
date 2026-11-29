@@ -8,6 +8,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/constants.dart';
 import '../utils/join_link.dart';
 import 'game_ui.dart';
+import '../core/app_language.dart';
 
 /// Why the camera could not be used.
 enum ScanFailure { denied, other }
@@ -163,7 +164,7 @@ class _QrScannerState extends State<QrScanner> {
                           SizedBox(width: 6 * k),
                           Expanded(
                             child: Text(
-                              'Hindi ito QR ng ChronoQuest. Subukan ulit.',
+                              T('Hindi ito QR ng ChronoQuest. Subukan ulit.'),
                               style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize: 10 * k,
@@ -186,7 +187,7 @@ class _QrScannerState extends State<QrScanner> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Itutok sa QR code ng teacher',
+              T('Itutok sa QR code ng teacher'),
               maxLines: 1,
               // A fixed line height: left to the font, Poppins is taller than the
               // room worked out for it and the card overflowed on a 900 x 412 phone.
@@ -342,7 +343,7 @@ class _QrScanPanelState extends State<QrScanPanel> {
                 onFailure: _failed,
                 scannerBuilder: widget.scannerBuilder,
               ),
-              _link('Isara', () => setState(() => _state = _PanelState.idle)),
+              _link(T('Isara'), () => setState(() => _state = _PanelState.idle)),
             ],
           ),
         _PanelState.done => _done(),
@@ -356,12 +357,12 @@ class _QrScanPanelState extends State<QrScanPanel> {
         children: [
           Icon(Icons.qr_code_scanner, size: 40 * _s, color: AppColors.accent),
           SizedBox(height: 6 * _s),
-          _title('I-scan ang QR ng teacher'),
+          _title(T('I-scan ang QR ng teacher')),
           SizedBox(height: 3 * _s),
-          _sub('Hindi mo na kailangang i-type ang class code'),
+          _sub(T('Hindi mo na kailangang i-type ang class code')),
           SizedBox(height: 8 * _s),
           GameButton(
-            label: 'BUKSAN ANG CAMERA',
+            label: T('BUKSAN ANG CAMERA'),
             fontSize: 10 * _s,
             minHeight: 44 * _s,
             icon: Icons.photo_camera,
@@ -382,7 +383,7 @@ class _QrScanPanelState extends State<QrScanPanel> {
           ),
           SizedBox(height: 8 * _s),
           Text(
-            'Nakuha na ang class code',
+            T('Nakuha na ang class code'),
             style: GoogleFonts.poppins(
                 color: const Color(0xFF8BE08A),
                 fontWeight: FontWeight.bold,
@@ -404,7 +405,7 @@ class _QrScanPanelState extends State<QrScanPanel> {
                   letterSpacing: 2),
             ),
           ),
-          _link('I-scan ulit', _start),
+          _link(T('I-scan ulit'), _start),
         ],
       );
 
@@ -416,13 +417,13 @@ class _QrScanPanelState extends State<QrScanPanel> {
         Icon(Icons.no_photography, size: 46 * _s, color: const Color(0xFFC9A9A6)),
         SizedBox(height: 8 * _s),
         _title(
-            denied ? 'Walang permission sa camera' : 'Hindi mabuksan ang camera'),
+            denied ? T('Walang permission sa camera') : T('Hindi mabuksan ang camera')),
         SizedBox(height: 4 * _s),
         _sub(denied
-            ? 'I-allow ang camera sa Settings ng phone. Pwede pa ring i-type ang class code.'
-            : 'Pwede pa ring i-type ang class code.'),
+            ? T('I-allow ang camera sa Settings ng phone. Pwede pa ring i-type ang class code.')
+            : T('Pwede pa ring i-type ang class code.')),
         SizedBox(height: 8 * _s),
-        _link('Subukan ulit', _start),
+        _link(T('Subukan ulit'), _start),
       ],
     );
   }
@@ -494,7 +495,7 @@ class _QrScanSheetState extends State<_QrScanSheet> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('I-scan ang QR',
+        title: Text(T('I-scan ang QR'),
             style:
                 GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
       ),
@@ -512,8 +513,8 @@ class _QrScanSheetState extends State<_QrScanSheet> {
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   _failure == ScanFailure.denied
-                      ? 'Walang permission sa camera. I-allow ito sa Settings ng phone, o i-type na lang ang class code.'
-                      : 'Hindi mabuksan ang camera. I-type na lang ang class code.',
+                      ? T('Walang permission sa camera. I-allow ito sa Settings ng phone, o i-type na lang ang class code.')
+                      : T('Hindi mabuksan ang camera. I-type na lang ang class code.'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                       color: Colors.white70, fontSize: 14, height: 1.5),

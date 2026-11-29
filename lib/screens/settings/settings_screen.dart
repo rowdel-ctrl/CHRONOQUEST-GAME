@@ -15,6 +15,8 @@ import '../../widgets/guest_card.dart';
 import '../../widgets/pixel_icon.dart';
 import '../../widgets/update_card.dart';
 import 'settings_header.dart';
+import '../../core/app_language.dart';
+import '../../providers/language_provider.dart';
 
 /// Settings: big icon tiles, one word each, each leading to its own screen. Opened
 /// from the main menu's gear and from the pause menu, and it is the same screen
@@ -26,6 +28,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
   static const Key soundKey = Key('settings_sound');
   static const Key controlsKey = Key('settings_controls');
+  static const Key languageKey = Key('settings_language');
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -62,7 +65,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               _SettingsTile(
                                 key: SettingsScreen.soundKey,
                                 icon: PixelGlyph.speaker,
-                                title: 'Tunog',
+                                title: T('Tunog'),
                                 value: _soundSummary(audio),
                                 valueWidget: _SoundMarks(
                                   music: audio.musicEnabled,
@@ -77,11 +80,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               _SettingsTile(
                                 key: SettingsScreen.controlsKey,
                                 icon: PixelGlyph.move,
-                                title: 'Kontrol',
+                                title: T('Kontrol'),
                                 value: scheme == ControlScheme.arrows
-                                    ? 'Mga Arrow'
+                                    ? T('Mga Arrow')
                                     : 'Joystick',
                                 onTap: () => context.push('/settings/controls'),
+                              ),
+                              // Tagalog or English, changed at once. The name of the other
+                              // language is not shown: this tile says which one is on now.
+                              _SettingsTile(
+                                key: SettingsScreen.languageKey,
+                                icon: PixelGlyph.book,
+                                title: T('Wika'),
+                                value: ref.watch(languageProvider) == AppLang.en
+                                    ? 'English'
+                                    : 'Tagalog',
+                                onTap: () => ref.read(languageProvider.notifier).choose(
+                                    ref.read(languageProvider) == AppLang.en
+                                        ? AppLang.tl
+                                        : AppLang.en),
                               ),
                               const _LogoutTile(),
                             ],
@@ -143,7 +160,7 @@ class _UnlockAllSwitch extends ConsumerWidget {
             ),
           ),
           subtitle: Text(
-            'Bukas ang lahat ng panahon at level, hindi nawawala ang puso, at hindi kailangang hintayin ang aralin.',
+            T('Bukas ang lahat ng panahon at level, hindi nawawala ang puso, at hindi kailangang hintayin ang aralin.'),
             style: GoogleFonts.poppins(color: Colors.white54, fontSize: 10),
           ),
           value: ref.watch(unlockAllProvider),
@@ -172,11 +189,11 @@ class _ReplayChainBreak extends ConsumerWidget {
         key: buttonKey,
         dense: true,
         title: Text(
-          'Panoorin ang chain break',
+          T('Panoorin ang chain break'),
           style: GoogleFonts.poppins(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          'Pinapanood ulit ang pagbukas ng ikalawang libro sa istante, para hindi na kailangang tapusin ang buong era.',
+          T('Pinapanood ulit ang pagbukas ng ikalawang libro sa istante, para hindi na kailangang tapusin ang buong era.'),
           style: GoogleFonts.poppins(color: Colors.white54, fontSize: 10),
         ),
         trailing: const Icon(Icons.play_arrow_rounded, color: AppColors.accent),
@@ -193,7 +210,7 @@ class _ReplayChainBreak extends ConsumerWidget {
 
 /// What a screen reader says for the Tunog tile: music and effects, on or off.
 String _soundSummary(AudioService audio) {
-  final music = audio.musicEnabled ? 'Musika ON' : 'Musika OFF';
+  final music = audio.musicEnabled ? T('Musika ON') : T('Musika OFF');
   final sfx = audio.soundEnabled ? 'Effects ON' : 'Effects OFF';
   return '$music · $sfx';
 }
@@ -340,7 +357,7 @@ class _LogoutTile extends ConsumerWidget {
     return _SettingsTile(
       key: buttonKey,
       icon: PixelGlyph.door,
-      title: 'I-LOGOUT',
+      title: T('I-LOGOUT'),
       value: '',
       danger: true,
       onTap: () async {

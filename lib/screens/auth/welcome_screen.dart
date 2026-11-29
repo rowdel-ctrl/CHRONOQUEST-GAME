@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/confetti.dart';
 import '../../widgets/game_ui.dart';
 import '../../widgets/living_backdrop.dart';
+import '../../core/app_language.dart';
 
 /// The first word of a name: "Juan Dela Cruz" is "Juan". A name with nothing in it
 /// gives an empty string.
@@ -46,7 +47,7 @@ class WelcomeScreen extends ConsumerWidget {
           wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Text(
-          name.isEmpty ? 'Maligayang pagdating!' : 'Maligayang pagdating,',
+          name.isEmpty ? T('Maligayang pagdating!') : T('Maligayang pagdating,'),
           textAlign: wide ? TextAlign.start : TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: name.isEmpty ? 30 : 17,
@@ -80,7 +81,7 @@ class WelcomeScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         GameButton(
           key: goKey,
-          label: 'TULOY',
+          label: T('TULOY'),
           fontSize: 13,
           width: 220,
           onPressed: () => context.go('/your-username'),

@@ -7,6 +7,7 @@ import '../boss_plan.dart';
 import 'answer_feedback.dart';
 import 'question_layout.dart';
 import 'question_widgets.dart';
+import '../../core/app_language.dart';
 
 /// The question card of the boss fight: compact, at the top centre of the screen, so the hero,
 /// the boss and the attack flying between them stay in view. The bar is the attack's flight:
@@ -193,7 +194,7 @@ class BossQuestionCard extends StatelessWidget {
           SizedBox(height: layout.headerGap),
           if (explaining) ...[
             Text(
-              'Tamang sagot: ${question.correctAnswer}) ${question.correctText}',
+              TF('Tamang sagot: {a}) {t}', {'a': question.correctAnswer, 't': question.correctText}),
               textAlign: TextAlign.left,
               style: TextStyle(
                 fontSize: layout.questionFontSize,

@@ -6,6 +6,7 @@ import 'core/theme.dart';
 import 'core/router.dart';
 import 'providers/auth_provider.dart';
 import 'providers/badge_provider.dart';
+import 'providers/language_provider.dart';
 import 'providers/update_provider.dart';
 import 'widgets/session_replaced_gate.dart';
 
@@ -68,7 +69,10 @@ class _ChronoQuestAppState extends ConsumerState<ChronoQuestApp>
 
   @override
   Widget build(BuildContext context) {
+    // A new language rebuilds the whole app (the key changes), so every screen shows it at once.
+    final lang = ref.watch(languageProvider);
     return MaterialApp.router(
+      key: ValueKey(lang),
       title: 'ChronoQuest',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,

@@ -10,6 +10,7 @@ import '../../widgets/cq_tile.dart';
 import '../../widgets/living_backdrop.dart';
 import '../../widgets/loading_line.dart';
 import '../../widgets/scene_clock.dart';
+import '../../core/app_language.dart';
 
 /// How far the game has got in opening, and whose face rides the line.
 class BootProgress {
@@ -34,7 +35,7 @@ class SplashScreen extends StatelessWidget {
 
   const SplashScreen({super.key, required this.progress});
 
-  static const String tagline = 'KASAYSAYAN NG PILIPINAS';
+  static String get tagline => T('KASAYSAYAN NG PILIPINAS');
   static const String name = 'CHRONOQUEST';
 
   static double _p(num ms, num start, num dur) =>

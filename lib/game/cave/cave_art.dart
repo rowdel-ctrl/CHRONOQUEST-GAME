@@ -13,6 +13,7 @@ import 'package:flutter/painting.dart'
         TextStyle;
 
 import 'cave_look.dart';
+import '../../core/app_language.dart';
 
 // The painters of the six era caves. Everything is drawn in code, in game units.
 //
@@ -941,7 +942,7 @@ class _ModArt extends CaveEraArt {
       k.rect(x, 120, 120, 44, const Color(0xFF0A0E20));
       k.halo(x + 60, 142, 120, l.glow, .24);
       k.box(x + 1, 121, 118, 42, 2, l.glow);
-      k.text('LABAS', 20, l.glow, x + 12, 150);
+      k.text(T('LABAS'), 20, l.glow, x + 12, 150);
       k.line(x + 94, 142, x + 106, 142, 2, l.glow);
       k.line(x + 100, 134, x + 106, 142, 2, l.glow);
       k.line(x + 100, 150, x + 106, 142, 2, l.glow);

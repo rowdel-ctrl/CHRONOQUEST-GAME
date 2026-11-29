@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../core/constants.dart';
 import '../models/era_progress.dart';
+import '../core/app_language.dart';
 
 /// One page of an era's book, in design units. A closed book is one page wide; an open one is
 /// two. The shelf scales the whole book to fit the screen.
@@ -28,17 +29,17 @@ const double _kBoardOverhang = 11;
 String eraBlurb(String eraId) {
   switch (eraId) {
     case 'pre-colonial':
-      return 'Ang buhay ng mga Pilipino bago dumating ang mga dayuhan.';
+      return T('Ang buhay ng mga Pilipino bago dumating ang mga dayuhan.');
     case 'spanish':
-      return 'Mahigit tatlong daang taon sa ilalim ng Espanya.';
+      return T('Mahigit tatlong daang taon sa ilalim ng Espanya.');
     case 'nationalism':
-      return 'Ang paggising ng pagmamahal sa bayan.';
+      return T('Ang paggising ng pagmamahal sa bayan.');
     case 'american':
-      return 'Ang himagsikan at ang pagdating ng mga Amerikano.';
+      return T('Ang himagsikan at ang pagdating ng mga Amerikano.');
     case 'ww2':
-      return 'Ang pamahalaang kolonyal at ang pananakop ng mga Hapon.';
+      return T('Ang pamahalaang kolonyal at ang pananakop ng mga Hapon.');
     case 'modern':
-      return 'Mula sa Batas Militar hanggang sa muling pagbangon ng demokrasya.';
+      return T('Mula sa Batas Militar hanggang sa muling pagbangon ng demokrasya.');
     default:
       return '';
   }
@@ -584,7 +585,7 @@ class _Cover extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'KABANATA $number',
+                              TF('KABANATA {number}', {'number': number}),
                               style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
@@ -618,26 +619,24 @@ class _Cover extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             if (guestLocked)
-                              const _Pill(
-                                  label: 'PARA SA NAKA-SIGN IN',
+                              _Pill(
+                                  label: T('PARA SA NAKA-SIGN IN'),
                                   color: Color(0xFF231838),
                                   textColor: AppColors.accent,
                                   border: AppColors.accent)
                             else if (locked)
                               Text.rich(
                                 previousName == null
-                                    ? const TextSpan(
-                                        text: 'Naka-lock pa ang era na ito.')
+                                    ? TextSpan(
+                                        text: T('Naka-lock pa ang era na ito.'))
                                     : TextSpan(children: [
-                                        const TextSpan(
-                                            text: 'Tapusin muna ang '),
+                                        TextSpan(text: T('Tapusin muna ang ')),
                                         TextSpan(
                                             text: previousName,
                                             style: const TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 color: Colors.white)),
-                                        const TextSpan(
-                                            text: ' para mabuksan ito.'),
+                                        TextSpan(text: T(' para mabuksan ito.')),
                                       ]),
                                 key: lockedNoteKey,
                                 textAlign: TextAlign.center,
@@ -667,8 +666,8 @@ class _Cover extends StatelessWidget {
                               const SizedBox(height: 8),
                               _Pill(
                                 label: done
-                                    ? 'BALIKAN ANG LIBRO'
-                                    : 'PINDUTIN PARA BUKSAN',
+                                    ? T('BALIKAN ANG LIBRO')
+                                    : T('PINDUTIN PARA BUKSAN'),
                                 color: AppColors.accent,
                                 textColor: AppColors.primaryDark,
                                 border: AppColors.primaryDark,
@@ -778,7 +777,7 @@ class _LeftPage extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('KABANATA $number',
+                      Text(TF('KABANATA {number}', {'number': number}),
                           style: GoogleFonts.poppins(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -861,7 +860,7 @@ class _RightPage extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('PROGRESO',
+                      Text(T('PROGRESO'),
                           textAlign: TextAlign.center,
                           style: GoogleFonts.poppins(
                               fontSize: 10,
@@ -895,8 +894,8 @@ class _RightPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         done
-                            ? 'Tapos na · $levels ng $levels level'
-                            : 'Level $next na ang susunod · $filled ng $levels',
+                            ? TF('Tapos na · {levels} ng {levels} level', {'levels': levels})
+                            : TF('Level {next} na ang susunod · {filled} ng {levels}', {'next': next, 'filled': filled, 'levels': levels}),
                         textAlign: TextAlign.center,
                         style: GoogleFonts.poppins(
                             fontSize: 11,
@@ -923,7 +922,7 @@ class _RightPage extends StatelessWidget {
                             ],
                           ),
                           child: Text(
-                            done ? 'BALIKAN' : 'MAGLARO',
+                            done ? T('BALIKAN') : T('MAGLARO'),
                             style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,

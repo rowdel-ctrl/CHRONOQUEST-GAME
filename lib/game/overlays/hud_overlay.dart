@@ -6,6 +6,7 @@ import '../chrono_game.dart';
 import 'gate_hud.dart';
 import 'hud_widgets.dart';
 import 'level_progress_bar.dart';
+import '../../core/app_language.dart';
 
 /// HUD overlay — health and Kaalaman bars, gate/artifact progress, score and
 /// coins over the Flame canvas.
@@ -64,7 +65,7 @@ class HudOverlayWidget extends StatelessWidget {
                   // Pause button
                   Semantics(
                     button: true,
-                    label: 'I-pause ang laro',
+                    label: T('I-pause ang laro'),
                     child: GestureDetector(
                       onTap: () {
                         game.pauseEngine();

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants.dart';
 import '../../widgets/gate_icon.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 
 /// How far along the level the student is: a small pill at the bottom centre
 /// with the hero's face riding a thin gold line towards the gate. Like the wave
@@ -81,7 +82,7 @@ class _LevelProgressBarState extends State<LevelProgressBar> {
     final percent = (_fraction * 100).round();
 
     return Semantics(
-      label: '$percent% ng level ang natapos',
+      label: TF('{percent}% ng level ang natapos', {'percent': percent}),
       child: Opacity(
         opacity: 0.78,
         child: Container(

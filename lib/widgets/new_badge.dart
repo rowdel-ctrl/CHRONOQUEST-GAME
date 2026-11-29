@@ -11,6 +11,7 @@ import 'badge_medal.dart';
 import 'game_ui.dart';
 import 'living_backdrop.dart';
 import 'pixel_icon.dart';
+import '../core/app_language.dart';
 
 /// The badge to make most of among several: a trophy, then an era medal, then the first.
 EarnedBadge mainBadge(List<EarnedBadge> badges) {
@@ -89,7 +90,7 @@ class _NewBadgeStripState extends State<NewBadgeStrip> {
                 ignoring: !_shown,
                 child: Semantics(
                   button: true,
-                  label: 'Bagong badge: ${main.title}. Buksan ang mga badge',
+                  label: TF('Bagong badge: {title}. Buksan ang mga badge', {'title': main.title}),
                   excludeSemantics: true,
                   child: GestureDetector(
                     key: NewBadgeStrip.stripKey,
@@ -147,7 +148,7 @@ class _StripBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'BAGONG BADGE!',
+                    T('BAGONG BADGE!'),
                     style: GoogleFonts.poppins(
                       fontSize: 9,
                       height: 1.2,
@@ -248,7 +249,7 @@ class _QuietBadgeNoteState extends ConsumerState<QuietBadgeNote> {
     if (count <= 0) return const SizedBox.shrink();
     return Semantics(
       button: true,
-      label: 'May $count bagong badge ka sa Profile. Buksan ang mga badge',
+      label: TF('May {count} bagong badge ka sa Profile. Buksan ang mga badge', {'count': count}),
       excludeSemantics: true,
       child: GestureDetector(
         key: QuietBadgeNote.noteKey,
@@ -275,7 +276,7 @@ class _QuietBadgeNoteState extends ConsumerState<QuietBadgeNote> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'May $count bagong badge ka sa Profile!',
+                  TF('May {count} bagong badge ka sa Profile!', {'count': count}),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
@@ -326,8 +327,8 @@ class BossBadgeCard extends StatelessWidget {
     final era =
         main.id.startsWith('era:') ? getEraById(main.id.substring(4)) : null;
     final sub = era != null
-        ? 'Natalo mo ang ${_cap(era.bossName)}!'
-        : 'Natalo mo ang lahat ng boss ng grade mo!';
+        ? TF('Natalo mo ang {boss}!', {'boss': _cap(era.bossName)})
+        : T('Natalo mo ang lahat ng boss ng grade mo!');
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 470),
@@ -362,7 +363,7 @@ class BossBadgeCard extends StatelessWidget {
                               color: AppColors.primaryDark, width: 2),
                         ),
                         child: Text(
-                          'BAGONG BADGE!',
+                          T('BAGONG BADGE!'),
                           style: GoogleFonts.poppins(
                             fontSize: 10.5,
                             height: 1.2,
@@ -373,7 +374,7 @@ class BossBadgeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                        main.family.name,
+                        main.family.displayName,
                         style: GoogleFonts.poppins(
                           fontSize: 15,
                           height: 1.2,
@@ -427,7 +428,7 @@ class BossBadgeCard extends StatelessWidget {
                             ),
                           if (others.isNotEmpty) ...[
                             Text(
-                              'Kasama pa:',
+                              T('Kasama pa:'),
                               style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 color: AppColors.textSecondary,
@@ -455,7 +456,7 @@ class BossBadgeCard extends StatelessWidget {
                       const SizedBox(height: 10),
                       GameButton(
                         key: goKey,
-                        label: 'TULOY',
+                        label: T('TULOY'),
                         minHeight: 44,
                         onPressed: () => Navigator.of(context).pop(),
                       ),

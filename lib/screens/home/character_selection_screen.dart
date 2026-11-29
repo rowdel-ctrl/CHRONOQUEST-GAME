@@ -15,6 +15,7 @@ import '../../widgets/living_backdrop.dart';
 import '../../widgets/menu_chip.dart';
 import '../../widgets/particles.dart';
 import '../../widgets/pixel_icon.dart';
+import '../../core/app_language.dart';
 
 /// The colour of each hero: the light behind it and the tint of its roster tile.
 Color characterColor(String id) {
@@ -836,8 +837,7 @@ class _StageState extends State<_Stage> with TickerProviderStateMixin {
     final bob = Curves.easeInOut.transform(_bob.value);
     final path = jump
         ? 'assets/characters/${char.id}_jump.png'
-        : 'assets/characters/${char.id}_walk_'
-            '${frame % walkFramesOf(char.id) + 1}.png';
+        : 'assets/characters/${char.id}_walk_${frame % walkFramesOf(char.id) + 1}.png';
     Widget sprite = _HeroSprite(
       key: ValueKey('hero_${char.id}'),
       path: path,
@@ -983,7 +983,7 @@ class _Arrow extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: forward ? 'Susunod na bayani' : 'Nakaraang bayani',
+      label: forward ? T('Susunod na bayani') : T('Nakaraang bayani'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
@@ -1035,10 +1035,10 @@ class _HelpChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Paano Laruin',
+      message: T('Paano Laruin'),
       child: Semantics(
         button: true,
-        label: 'Paano Laruin',
+        label: T('Paano Laruin'),
         child: GestureDetector(
           key: CharacterSelectionScreen.helpKey,
           behavior: HitTestBehavior.opaque,
@@ -1075,7 +1075,7 @@ class _HelpChip extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'PAANO',
+                    T('PAANO'),
                     maxLines: 1,
                     style: GoogleFonts.poppins(
                         fontSize: 8.5,
@@ -1107,7 +1107,7 @@ class _ShopRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
-          label: 'Coins mo: $coins',
+          label: TF('Coins mo: {coins}', {'coins': coins}),
           child: ExcludeSemantics(
             child: Container(
               key: CharacterSelectionScreen.coinsKey,
@@ -1140,7 +1140,7 @@ class _ShopRow extends StatelessWidget {
         Flexible(
           child: GameButton(
             key: CharacterSelectionScreen.shopKey,
-            label: 'TINDAHAN',
+            label: T('TINDAHAN'),
             fontSize: 8,
             minHeight: 38,
             horizontalPadding: 14,
@@ -1252,7 +1252,7 @@ class _Info extends StatelessWidget {
     final button = !locked
         ? GameButton(
             key: CharacterSelectionScreen.chooseKey,
-            label: 'PILIIN',
+            label: T('PILIIN'),
             fontSize: 13,
             width: 230,
             icon: Icons.arrow_forward_rounded,
@@ -1260,7 +1260,7 @@ class _Info extends StatelessWidget {
           )
         : GameButton(
             key: CharacterSelectionScreen.unlockKey,
-            label: 'I-UNLOCK',
+            label: T('I-UNLOCK'),
             fontSize: 13,
             width: 230,
             leading: Image.asset('assets/collectibles/coin.png',
@@ -1423,7 +1423,7 @@ class _Info extends StatelessWidget {
         child: Transform.scale(
           scale: scale,
           child: Text(
-            'NAKUHA NA!',
+            T('NAKUHA NA!'),
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -1623,20 +1623,20 @@ class _UnlockCharacterDialog extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'I-unlock si ${char.name}',
+                  TF('I-unlock si {name}', {'name': char.name}),
                   style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 6),
-                Text('Magagamit mo na siya sa lahat ng level.', style: style),
+                Text(T('Magagamit mo na siya sa lahat ng level.'), style: style),
                 const SizedBox(height: 10),
-                coinLine('Presyo', char.unlockCost),
-                coinLine('Coins mo', coins),
+                coinLine(T('Presyo'), char.unlockCost),
+                coinLine(T('Coins mo'), coins),
                 if (!canAfford)
                   Text(
-                    'Kulang ang coins. Kumuha pa ng coins sa mga level.',
+                    T('Kulang ang coins. Kumuha pa ng coins sa mga level.'),
                     style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1647,7 +1647,7 @@ class _UnlockCharacterDialog extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: GameButton(
-                        label: 'KANSELAHIN',
+                        label: T('KANSELAHIN'),
                         color: AppColors.surfaceAlt,
                         fontSize: 8,
                         minHeight: 44,
@@ -1658,7 +1658,7 @@ class _UnlockCharacterDialog extends ConsumerWidget {
                     Expanded(
                       child: GameButton(
                         key: const ValueKey('confirm_unlock'),
-                        label: 'BILHIN',
+                        label: T('BILHIN'),
                         fontSize: 8,
                         minHeight: 44,
                         onPressed: canAfford
