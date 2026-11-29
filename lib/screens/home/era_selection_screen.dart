@@ -70,6 +70,9 @@ Color eraCardColor(String id) {
 /// chained shut; when the boss before it falls, the chains break here (once), and the book can
 /// be opened. Arrows, a tap on a neighbour or a swipe move along the shelf; dots at the bottom
 /// show all the eras.
+/// The era stage (the picture you swipe between), for the menu tour's pointer.
+const Key eraStageKey = Key('era_stage');
+
 class EraSelectionScreen extends ConsumerStatefulWidget {
   const EraSelectionScreen({super.key});
 
@@ -515,6 +518,7 @@ class _EraSelectionScreenState extends ConsumerState<EraSelectionScreen> with Ti
     }
 
     Widget stage = GestureDetector(
+      key: eraStageKey,
       behavior: HitTestBehavior.translucent,
       onHorizontalDragEnd: (details) {
         if (reading || unlocking) return;

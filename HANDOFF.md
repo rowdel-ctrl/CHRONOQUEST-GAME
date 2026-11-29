@@ -3,7 +3,25 @@
 > **Chat nickname: GAME.** This file is for the game app only (`CHRONO-GAMEAPP`). The board that shows all three chats is `../HANDOFF.md`. Dashboard: `../CHRONO-DASHBOARD/HANDOFF.md`. Landing page: `../CHRONO-LANDING/HANDOFF.md`.
 > At the end of a session add a dated entry at the top (automatically, without asking). Keep the newest entry under one page. Keep this file under about 400 lines: when it grows past that, move the oldest entries in full to `docs/handoff-archive/` and leave a one-line pointer under "Older entries" at the bottom.
 
-**Date:** 2026-11-29 (newest, latest: BUILT student 1.19.6, versionCode 2258, INSTALLED on the user's phone; UNCOMMITTED; pause menu layout changed)
+**Date:** 2026-11-29 (newest: menu tour (B) and practice room (C) BUILT in the working tree, NOT committed, NO APK; full suite 2,372 pass, analyze clean; not tried on a phone)
+**From:** Claude Haiku 5.5
+- **User said "build both now carefully".**
+  - **B, menu tour:** `lib/widgets/menu_tour.dart`. Four bubbles, each once per phone, in order: hero CHOOSE button, the shop, the era stage, the first level. Next, Skip, and a 1/4 counter. Step saved in Hive as `menu_tour_step`. Wrapped in `lib/core/router.dart` (`MenuTourHost`), so the screens barely changed; the era stage has `eraStageKey`.
+  - **C, practice room:** route `/practice` → `GameScreen(eraId: 'pre-colonial', level: 1, practice: true)`. A "Pagsasanay" chip sits next to the trophy on the hero screen. In practice: no heart lost (`ChronoGame.loseLife`), no result sent (`levelComplete`), no coins or power-ups change the wallet, nothing saved as progress; finishing goes to the hero screen; Quit goes to the hero screen; Restart goes to /practice. Two tips at start: jump and attack.
+- **Decided, check these:** the practice room uses level 1 of Sinaunang Pilipinas; questions still appear; bonus rounds and caves are NOT switched off there.
+- **Tests:** `test/widgets/menu_tour_test.dart` (6, in-memory step store via `readStep`/`saveStep`). Hive writes inside widget tests hang, so do not use the Hive box in these tests.
+- **Not covered by tests:** the practice rules (no loss, no submit) are untested; only checked by reading.
+- **Not done:** commit (say PPP), APK (say build apk), phone check, board GAME row.
+**From:** Claude Haiku 5.5
+- **User said "decide for me and build now" after the speech-bubble mockup.** Built tour option A (small): two tips, each shown once per phone (saved in Hive as `tip_seen_<id>`).
+  - `boss_rune`: when the boss fight starts (`ChronoGame.startBossFight`).
+  - `hopper`: the first hopper in a level (`enemy_component.dart` onLoad).
+- **How it behaves:** a tip waits 0.5 s of play time (so new parts finish loading), then the game pauses behind a cream speech bubble with a pointer and a "Gets ko / Got it" button. Nothing is dimmed. Tip code: `lib/game/overlays/tour_tip_overlay.dart`; queue in `chrono_game.dart` (`requestTip`, `closeTourTip`); overlay entry `'TourTip'` in `game_screen.dart`.
+- **Decided, not as in the mockup:** the boss tip shows at the start of the boss fight (where the rune is), not on the level before. The bubble has no pointer aimed at the rune (it sits at the top of the screen). The Show/Do/Ask steps are NOT built: the student just reads it and taps Got it. Text is one language only (follows the language setting), not both.
+- **Tests:** `test/game/tour_tip_test.dart` (2 new). `test/game/boss_arena_test.dart` got a `'TourTip'` builder in its overlay map (needed now).
+- **Not done:** commit (say PPP), APK (say build apk), board GAME row, the Show/Do/Ask interactive steps, menu tour (B), practice room (C).
+
+**Date:** 2026-11-29 (before: BUILT student 1.19.6, versionCode 2258, INSTALLED on the user's phone; UNCOMMITTED; pause menu layout changed)
 **From:** Claude Haiku 5.5
 - **User said "I dont like the layout of the pause menu".** Asked which layout (one question with three previews); the user chose "Big buttons stacked". `lib/game/overlays/pause_overlay.dart`: the four buttons are now a column of rows (icon, then the word, 236 wide, 46 high, 8 gap), CONTINUE in gold on top, then SETTINGS, RETRY, QUIT. The old round-button classes are gone. The title stays. Tests in `test/game/pause_screen_test.dart` now check the top-to-bottom order and the shared left edge (the labels in tests stay Tagalog: ITULOY, ULITIN, UMALIS). Full suite 2,364 pass. Checked on the phone: looks right, CONTINUE resumes the level.
 - **Not done:** commit (say PPP), the other screens not yet seen on the phone (see 1.19.5 entry).

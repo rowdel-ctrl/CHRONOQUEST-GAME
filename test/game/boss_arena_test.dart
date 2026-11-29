@@ -101,6 +101,7 @@ void main() {
           'HudOverlay': (_, __) => const SizedBox.shrink(),
           'QuestionOverlay': (_, __) => const SizedBox.shrink(),
           'BossHealthOverlay': (_, __) => const SizedBox.shrink(),
+          'TourTip': (_, __) => const SizedBox.shrink(),
         },
       ),
     ));

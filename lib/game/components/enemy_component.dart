@@ -8,6 +8,7 @@ import '../../core/combat_constants.dart';
 import '../../core/surprise_constants.dart';
 import '../art_scale.dart';
 import '../chrono_game.dart';
+import '../../core/app_language.dart';
 import '../enemy_behavior.dart';
 import '../enemy_moves.dart';
 import '../enemy_warning_art.dart';
@@ -201,6 +202,13 @@ class EnemyComponent extends SpriteAnimationComponent
         ? SurpriseConstants.throwerHits
         : typeData.maxHp;
     _startHp = _hp;
+    if (surprise == EnemySurprise.hopper) {
+      game.requestTip(
+        'hopper',
+        T('Tumatalon ang hopper'),
+        T('Umiwas sa singsing kapag bumagsak na ito.'),
+      );
+    }
     _move = switch (surprise) {
       EnemySurprise.hopper => HopperMove(),
       EnemySurprise.popper => RiseMove(),

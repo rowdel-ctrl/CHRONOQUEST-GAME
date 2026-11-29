@@ -1,6 +1,7 @@
 // Destination in your repo: lib/core/router.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../widgets/menu_tour.dart';
 import '../services/guest_mode.dart';
 import '../services/storage_service.dart';
 import 'constants.dart';
@@ -126,11 +127,31 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/character-selection',
-      builder: (context, state) => const CharacterSelectionScreen(),
+      builder: (context, state) => const MenuTourHost(
+        screen: 'character-selection',
+        targets: {
+          'choose': CharacterSelectionScreen.chooseKey,
+          'shop': CharacterSelectionScreen.shopKey,
+        },
+        child: CharacterSelectionScreen(),
+      ),
     ),
     GoRoute(
       path: '/era-selection',
-      builder: (context, state) => const EraSelectionScreen(),
+      builder: (context, state) => const MenuTourHost(
+        screen: 'era-selection',
+        targets: {'stage': eraStageKey},
+        child: EraSelectionScreen(),
+      ),
+    ),
+    // The practice room: the first level of the first era, played with nothing saved.
+    GoRoute(
+      path: '/practice',
+      builder: (context, state) => const GameScreen(
+        eraId: 'pre-colonial',
+        level: 1,
+        practice: true,
+      ),
     ),
     GoRoute(
       path: '/settings',
@@ -163,8 +184,12 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/level-select/:eraId',
-      builder: (context, state) => LevelSelectScreen(
-        eraId: state.pathParameters['eraId']!,
+      builder: (context, state) => MenuTourHost(
+        screen: 'level-select',
+        targets: {'level1': LevelSelectScreen.nodeKey(1)},
+        child: LevelSelectScreen(
+          eraId: state.pathParameters['eraId']!,
+        ),
       ),
     ),
     GoRoute(

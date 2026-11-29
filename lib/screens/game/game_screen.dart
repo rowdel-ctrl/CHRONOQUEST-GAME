@@ -15,6 +15,7 @@ import '../../game/overlays/gate_locked_overlay.dart';
 import '../../game/overlays/hud_overlay.dart';
 import '../../game/overlays/question_overlay.dart';
 import '../../game/overlays/pause_overlay.dart';
+import '../../game/overlays/tour_tip_overlay.dart';
 import '../../models/control_scheme.dart';
 import '../../models/student.dart' show PowerUps;
 import '../../providers/control_scheme_provider.dart';
@@ -31,7 +32,14 @@ import 'level_complete_screen.dart';
 class GameScreen extends ConsumerStatefulWidget {
   final String eraId;
   final int level;
-  const GameScreen({super.key, required this.eraId, required this.level});
+  /// The practice room (/practice): no hearts lost, nothing saved or sent.
+  final bool practice;
+  const GameScreen({
+    super.key,
+    required this.eraId,
+    required this.level,
+    this.practice = false,
+  });
 
   @override
   ConsumerState<GameScreen> createState() => _GameScreenState();
@@ -63,6 +71,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final gameState = ref.read(gameProvider);
 
     game = ChronoGame()
+      ..practice = widget.practice
       ..currentEra = widget.eraId
       ..currentLevel = widget.level
       ..selectedCharacterId = gameState.selectedCharacterId
@@ -92,7 +101,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     // Every coin goes into the wallet (and is saved on the phone) the moment it is
     // picked up, so a level left from the pause menu, or a closed app, loses none.
-    game.onCoinCollected = () => _hearts.addCoins(1);
+    // (The practice room keeps the wallet as it is.)
+    game.onCoinCollected = () {
+      if (!widget.practice) _hearts.addCoins(1);
+    };
 
     // A heart found in the level goes back into the same pool.
     game.onHeartGained = _hearts.gainHeart;
@@ -114,16 +126,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     };
 
     // A power-up used leaves the wallet, and is saved, the moment it is used.
-    game.onPowerUpUsed = (kind) => _hearts.usePowerUp(PowerUpKind.values.byName(kind));
+    game.onPowerUpUsed = (kind) {
+      if (!widget.practice) _hearts.usePowerUp(PowerUpKind.values.byName(kind));
+    };
     // One picked up in the boss room (a minion dropped it) goes into the wallet and is saved at once.
-    game.onPowerUpGained = (kind) => _hearts.addPowerUp(PowerUpKind.values.byName(kind));
+    game.onPowerUpGained = (kind) {
+      if (!widget.practice) _hearts.addPowerUp(PowerUpKind.values.byName(kind));
+    };
 
     // Hearts stop regenerating while the level is on screen. Deferred a frame:
     // changing a provider is not allowed while the widget tree is building.
     Future<void>.microtask(_hearts.enterLevel);
+    if (widget.practice) game.requestPracticeTips();
 
     // Set callbacks for navigation
     game.onLevelComplete = (score, correct, total, answers) {
+      // The practice room saves nothing: back to the hero screen.
+      if (widget.practice) {
+        context.go('/character-selection');
+        return;
+      }
       // Save level completion
       final percentage = total > 0 ? (correct / total * 100).round() : 0;
       final stars = percentage >= 90
@@ -260,7 +282,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // to wait". Nothing can navigate over this any more: both callbacks are
     // already null.
     game.resumeEngine();
-    context.go('/level-select/${widget.eraId}');
+    context.go(widget.practice ? '/character-selection' : '/level-select/${widget.eraId}');
   }
 
   /// Starts this level again from the pause menu. It goes through a blank hop screen
@@ -272,7 +294,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     game.onLevelFailed = null;
     if (!mounted) return;
     game.resumeEngine();
-    context.go('/restart/${widget.eraId}/${widget.level}');
+    context.go(widget.practice ? '/practice' : '/restart/${widget.eraId}/${widget.level}');
   }
 
   @override
@@ -354,6 +376,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           onAnswer: fromAnswerPoint
                               ? g.handleAnswerPointAnswer
                               : g.handleAnswer,
+                        );
+                      },
+                      'TourTip': (context, game) {
+                        final g = game as ChronoGame;
+                        final tip = g.activeTip;
+                        if (tip == null) return const SizedBox.shrink();
+                        return TourTipWidget(
+                          title: tip.title,
+                          body: tip.body,
+                          onGotIt: g.closeTourTip,
                         );
                       },
                       'BossHealthOverlay': (context, game) =>

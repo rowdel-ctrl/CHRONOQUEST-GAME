@@ -15,6 +15,9 @@ import '../models/quiz_result.dart';
 import '../models/student.dart';
 import '../services/api_service.dart';
 import '../services/audio_service.dart';
+import '../services/storage_service.dart';
+import '../core/app_language.dart';
+import 'overlays/tour_tip_overlay.dart';
 import '../screens/home/era_selection_screen.dart' show eraCardColor;
 import 'answer_point_handler.dart';
 import 'art_scale.dart';
@@ -506,6 +509,11 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   void update(double dt) {
     super.update(dt);
     _gameTime += dt;
+    if (_pendingTips.isNotEmpty &&
+        activeTip == null &&
+        _gameTime >= _tipReadyAt) {
+      _showNextTip();
+    }
 
     // Set after super.update(dt) so it reflects this frame's player
     // movement, not last frame's (avoids a one-frame lag).
@@ -549,6 +557,11 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   /// Returns true when that was the last heart and the level has been
   /// failed.
   bool loseLife() {
+    if (practice) {
+      // The practice room: the hit is shown, but no heart is spent and the level goes on.
+      player.triggerHurt();
+      return false;
+    }
     hearts--;
     player.triggerHurt();
     onHeartLost?.call();
@@ -726,8 +739,48 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
     boss?.finishDefeat();
   }
 
+  // ─── IN-LEVEL TIPS ────────────────────────────────────────────────────────
+  // A tip is asked for while the level plays and shown on the next frame. It
+  // pauses the game until "Got it", and shows once per phone (saved).
+  final List<TourTip> _pendingTips = [];
+  final Set<String> _tipsAsked = {};
+  // Game time after which a queued tip may show: lets new components finish loading first.
+  double _tipReadyAt = 0;
+
+  /// The tip on screen now, or null.
+  TourTip? activeTip;
+
+  /// Asks for a tip once: skipped if the phone already showed it or it is queued.
+  void requestTip(String id, String title, String body) {
+    if (_tipsAsked.contains(id) || StorageService.hasSeenTip(id)) return;
+    _tipsAsked.add(id);
+    if (_pendingTips.isEmpty) _tipReadyAt = _gameTime + 0.5;
+    _pendingTips.add(TourTip(id: id, title: title, body: body));
+  }
+
+  void _showNextTip() {
+    activeTip = _pendingTips.removeAt(0);
+    pauseEngine();
+    overlays.add('TourTip');
+  }
+
+  /// "Got it": saves the tip as seen, hides it and lets the level run again.
+  void closeTourTip() {
+    final tip = activeTip;
+    if (tip == null) return;
+    StorageService.markTipSeen(tip.id).ignore();
+    activeTip = null;
+    overlays.remove('TourTip');
+    resumeEngine();
+  }
+
   void startBossFight() {
     bossPhase = true;
+    requestTip(
+      'boss_rune',
+      T('Lapitan ang rune'),
+      T('Lapitan ang rune para sumagot. Lalabas ang tanong habang may paparating na atake.'),
+    );
     final level = tiledLevel;
     if (level != null &&
         level.isArena &&
@@ -747,6 +800,24 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
   /// distance check) and a hit can land during the crumble effect; without
   /// this a student could complete a level twice or fail one they had won.
   bool levelEnded = false;
+
+  /// The practice room: hearts are never lost, and nothing is sent to the server or
+  /// saved as progress. Set by the practice route before the level starts.
+  bool practice = false;
+
+  /// The two tips the practice room shows at its start (once per phone).
+  void requestPracticeTips() {
+    requestTip(
+      'practice_jump',
+      T('Tumalon'),
+      T('Pindutin ang tumalon na button para lumundag sa butas.'),
+    );
+    requestTip(
+      'practice_attack',
+      T('Pag-atake'),
+      T('Pindutin ang atake na button para tamaan ang kaaway.'),
+    );
+  }
 
   void levelComplete() {
     if (levelEnded) return;
@@ -794,8 +865,8 @@ class ChronoGame extends FlameGame with HasCollisionDetection, ChangeNotifier {
       score += 50;
     }
 
-    // Submit result
-    _submitResult(percentage);
+    // Submit result (never in the practice room)
+    if (!practice) _submitResult(percentage);
 
     // Notify game screen
     onLevelComplete?.call(score, correct, total, answers);

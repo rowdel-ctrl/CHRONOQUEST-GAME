@@ -279,10 +279,21 @@ class _CharacterSelectionScreenState
                     Positioned(
                       top: topInset + 4,
                       left: 8,
-                      child: MenuChip(
-                        icon: PixelGlyph.trophy,
-                        tooltip: 'Leaderboard',
-                        onTap: () => context.push('/leaderboard'),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          MenuChip(
+                            icon: PixelGlyph.trophy,
+                            tooltip: 'Leaderboard',
+                            onTap: () => context.push('/leaderboard'),
+                          ),
+                          const SizedBox(width: 4),
+                          MenuChip(
+                            icon: PixelGlyph.play,
+                            tooltip: T('Pagsasanay'),
+                            onTap: () => context.push('/practice'),
+                          ),
+                        ],
                       ),
                     ),
 

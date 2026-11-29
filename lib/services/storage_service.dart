@@ -312,6 +312,42 @@ class StorageService {
     await appBox.put(_tutorialSeenKey, true);
   }
 
+  // ─── IN-LEVEL TIPS (speech bubbles: boss rune, hoppers) ───────────────────
+  static String _tipKey(String id) => 'tip_seen_$id';
+
+  /// Whether the tip [id] was already shown on this phone. False if storage is unavailable.
+  static bool hasSeenTip(String id) {
+    try {
+      return appBox.get(_tipKey(id), defaultValue: false) as bool;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> markTipSeen(String id) async {
+    await appBox.put(_tipKey(id), true);
+  }
+
+  // ─── MENU TOUR (speech bubbles on the hero, era and level screens) ─────────
+  static const _menuTourStepKey = 'menu_tour_step';
+
+  /// The step the menu tour is on (0 = first). Equal to the step count when it is done.
+  static int getMenuTourStep() {
+    try {
+      return appBox.get(_menuTourStepKey, defaultValue: 0) as int;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  static Future<void> setMenuTourStep(int step) async {
+    try {
+      await appBox.put(_menuTourStepKey, step);
+    } catch (_) {
+      // storage unavailable: the tour simply shows again next time
+    }
+  }
+
   /// Whether the story of an era was read through on this phone (the background
   /// screen then shows LAKTAWAN and has no locks).
   static bool hasReadHistory(String eraId) =>

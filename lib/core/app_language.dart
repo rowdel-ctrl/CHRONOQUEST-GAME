@@ -32,6 +32,32 @@ String TF(String template, Map<String, Object?> values) {
 Map<String, String> get englishTableForTesting => _en;
 
 const Map<String, String> _en = {
+  'Lapitan ang rune': 'Walk up to the rune',
+  'Lapitan ang rune para sumagot. Lalabas ang tanong habang may paparating na atake.':
+      'Walk up to the rune to answer. The question opens while an attack is coming.',
+  'Tumatalon ang hopper': 'Hoppers jump',
+  'Umiwas sa singsing kapag bumagsak na ito.': 'Stay out of the ring when it lands.',
+  'Gets ko': 'Got it',
+  'Pumili ng bayani': 'Pick your hero',
+  'Pindutin ang PILIIN para laruin gamit ang bayani mo.': 'Tap CHOOSE to play as this hero.',
+  'Ang tindahan': 'The shop',
+  'Gumastos ng barya dito para sa mga bagong bayani at power-up.':
+      'Spend your coins here on new heroes and power-ups.',
+  'Pumili ng panahon': 'Pick an era',
+  'Pindutin ang isang panahon, saka pumili ng level.': 'Tap an era, then choose a level.',
+  'Pumili ng level': 'Pick a level',
+  'Pindutin ang level para laruin. Kapag natapos mo ang isa, bubukas ang susunod.':
+      'Tap a level to play. Finish one to open the next.',
+  'Laktawan': 'Skip',
+  'Sunod': 'Next',
+  'Tapos na': 'Done',
+  'Pagsasanay': 'Practice',
+  'Tumalon': 'Jump',
+  'Pindutin ang tumalon na button para lumundag sa butas.':
+      'Tap the jump button to leap over gaps.',
+  'Pag-atake': 'Attack',
+  'Pindutin ang atake na button para tamaan ang kaaway.':
+      'Tap the attack button to hit enemies.',
   'Wika': 'Language',
   // Texts with values (TF). The same marks in both languages.
   'May {name} na sa klase mo.': '{name} is already in your class.',
